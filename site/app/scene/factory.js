@@ -290,7 +290,7 @@ export async function createFactory(app, el) {
     if (m && m.color && !m.map && m.isMeshStandardMaterial && m.color.r > .88 && m.color.g > .88 && m.color.b > .88) m.color.set('#d6dce6'); }); });
 
   // ---- the camera: one fixed isometric direction; each stop is a framing (which part of the world fills which part
-  // of the stage); scrolling eases from one framing to the next, pausing on each ----
+  // of the stage); scrolling glides from one framing to the next ----
   const DIR = new THREE.Vector3(-14, 17, 24).normalize(), LOOK = new THREE.Vector3(2, 0, 0);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -200, 400);
   cam.position.copy(LOOK).addScaledVector(DIR, 60); cam.lookAt(LOOK); cam.updateMatrixWorld();
@@ -376,16 +376,16 @@ export async function createFactory(app, el) {
   let seen = false, p = 0, shown = -1;
   const t0 = performance.now();
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0 }).observe(el);
-  const ease = x => x * x * (3 - 2 * x), v = new THREE.Vector3();
+  const v = new THREE.Vector3();
   const api = { get p() { return p; }, scene };
   window.__factory = api;   // for stills and QA
   app.add((t, dt) => {
     if (!seen || !W) return;
-    // scroll → a place along the stops; each step rests on its stop, then glides to the next
+    // scroll → a place along the stops, gliding straight through each one
     const sr = sec.getBoundingClientRect(), span = Math.max(1, sr.height - innerHeight);
     const want = Math.max(0, Math.min(1, -sr.top / span)) * (STOPS.length - 1);
     p = app.reduced ? want : p + (want - p) * Math.min(1, dt * 7);
-    const i = Math.min(STOPS.length - 2, Math.floor(p)), e = ease(Math.min(1, Math.max(0, (p - i - .22) / .56)));
+    const i = Math.min(STOPS.length - 2, Math.floor(p)), e = Math.min(1, Math.max(0, p - i));   // no rest at a stop: the camera keeps moving with the scroll
     const A = frames[STOPS[i]], B = frames[STOPS[i + 1]];
     const L = A[0] + (B[0] - A[0]) * e, Bt = A[1] + (B[1] - A[1]) * e, hh = A[2] + (B[2] - A[2]) * e;
     cam.left = L; cam.right = L + hh * 2 * W / H; cam.bottom = Bt; cam.top = Bt + hh * 2; cam.updateProjectionMatrix();
