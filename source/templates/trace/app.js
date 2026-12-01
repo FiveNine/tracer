@@ -424,7 +424,7 @@ function portal() {
     D = cs[0].offsetWidth;
     const cx = narrow ? W / 2 : Math.max(W * 0.44, D / 2 + 20), cy = H / 2;   // as large as the screen allows, clear of the copy
     const slot = d => d === 0 ? [cx, cy, 1, 1] : d === 1 ? [narrow ? W + D * 0.1 : W - D * 0.02, cy + (narrow ? 0 : D * 0.2), narrow ? 0.36 : 0.4, 1]
-      : d === -1 ? [cx - D * 0.55, cy, 0.7, 0] : [W + D * 1.2, cy, 0.4, 1];
+      : d === -1 ? [cx - D * 0.95, cy, 0.8, 0] : [W + D * 1.2, cy, 0.4, 1];
     slotAt = slot;
     cs.forEach((c, k) => {
       const d = off(k), [x, y, sc, o] = slot(d);
@@ -494,12 +494,14 @@ function portal() {
       const A = slotAt(d), B = slotAt(to), sc = lerp(A[2], B[2]);
       c.style.transform = `translate(${(lerp(A[0], B[0]) - D / 2).toFixed(1)}px, ${(lerp(A[1], B[1]) - D / 2).toFixed(1)}px) scale(${sc.toFixed(4)})`;
       c.style.opacity = Math.max(0, Math.min(1, lerp(A[3], B[3]))).toFixed(3);
+      c.style.zIndex = to === 1 || (d === 1 && dir > 0) ? 3 : d === 0 ? 2 : 1;   // the one going to (or leaving for) the peek sits on top, the one coming back sits under it
     });
   });
   const release = e => {
     if (!dn || e.pointerId !== dn.id) return;
     const d = dn; dn = null; if (!d.on) return;
     el.classList.remove('is-drag'); cs.forEach(c => c.classList.remove('no-anim'));
+    cs.forEach(c => { c.style.zIndex = ''; });
     el.classList.add('is-fling'); setTimeout(() => el.classList.remove('is-fling'), 700);   // from where the hand left it, ease out (no slow start)
     const th = Math.min(120, (Math.abs(slotAt(1)[0] - slotAt(0)[0]) || D) * 0.25), dir = d.dx < -th || d.v < -0.5 ? 1 : d.dx > th || d.v > 0.5 ? -1 : 0;
     if (dir) { el.classList.remove('is-moving'); go((i + dir + n) % n); }
