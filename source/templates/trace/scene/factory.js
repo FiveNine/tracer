@@ -136,7 +136,9 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   // 03 · mint on Base: a crate goes in, a stream of grams comes out
   { const g = group(ST[2], 0);
     part(rbox(2.6, 2, 2.4, .14), WHITE, 0, 1.3, 0, g);
-    part(new THREE.CylinderGeometry(.9, .35, .8, 28, 1, true), WHITE, -.4, 2.7, 0, g);   // the hopper
+    part(new THREE.CylinderGeometry(.9, .35, .8, 32, 1, true), WHITE, -.4, 2.7, 0, g, true, { side: THREE.FrontSide });   // the hopper: outside
+    part(new THREE.CylinderGeometry(.88, .34, .79, 32, 1, true), '#9aa3b3', -.4, 2.7, 0, g, false, { side: THREE.BackSide });   // its inside, darker: a funnel, not a hole
+    part(new THREE.TorusGeometry(.9, .045, 10, 40), WHITE, -.4, 3.1, 0, g, false).rotation.x = Math.PI / 2;   // a rolled rim
     for (let i = 0; i < 3; i++) part(new THREE.CylinderGeometry(.18, .18, .1, 20), i ? '#c9d1e2' : BLUE, -1.0 + i * .5, 2.35, -.9, g, false);
     const mc = crate(ST[2] - .4, 0, true, 3.3); anims.push(t => { mc.position.y = 2.99 + Math.sin(t * 1.8) * .05; mc.rotation.y = Math.sin(t * .9) * .08; });
     part(rbox(.05, .9, 1.5, .04), INK, 1.31, 1.1, -.15, g, false);                        // a window on the side facing the line
@@ -323,8 +325,8 @@ export async function createFactory(app, el) {
   R.localClippingEnabled = true;
   const uCut = { value: 1e4 }, cutPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
   const inkM = new THREE.LineBasicMaterial({ color: '#0b1533', transparent: true, opacity: .5, clippingPlanes: [cutPlane] });
-  const patched = new Set();
-  const patch = (m, rim) => { if (!m || patched.has(m)) return; patched.add(m); if (rim) { m.defines = Object.assign({}, m.defines, { CUT_RIM: '' }); m.customProgramCacheKey = () => 'cutrim'; }
+  const patched = new Set(), hulls = [];
+  const patch = m => { if (!m || patched.has(m)) return; patched.add(m);
     m.onBeforeCompile = sh => { sh.uniforms.uCut = uCut;
       sh.vertexShader = 'varying float vWX;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
         vec4 cutP = vec4(transformed, 1.0);
@@ -334,20 +336,32 @@ export async function createFactory(app, el) {
         vWX = (modelMatrix * cutP).x;`);
       sh.fragmentShader = 'uniform float uCut; varying float vWX;\n' + sh.fragmentShader.replace(/}\s*$/, `
         float seam = 1.0 - smoothstep(0.0, 0.05, abs(vWX - uCut));
-        if (vWX > uCut) {   // paper; shapes without ink edges (coins, granules) get an ink rim from their own shading
+        if (vWX > uCut) {   // paper
           gl_FragColor = vec4(0.965, 0.973, 0.988, 1.0);
-          #ifdef CUT_RIM
-            float rim = 1.0 - abs(normal.z);
-            gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.043, 0.082, 0.2), smoothstep(0.35, 0.75, rim) * 0.85);
-          #endif
+          // (shapes without edge lines get an ink outline from their hull, below)
         }
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.024, 0.341, 1.0), seam);
       }`); };
     m.needsUpdate = true; };
   scene.traverse(o => { if (o.isMesh && o.userData.keep) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });   // the sky stays out of it
   scene.traverse(o => { if (!o.isMesh || o.userData.keep || !o.visible) return;
-    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => patch(m, o.isInstancedMesh));
-    if (!o.isInstancedMesh && !o.children.some(k => k.isLineSegments)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM)); });   // ink, only on the drawn side
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch);
+    if (o.isInstancedMesh) hulls.push(o);
+    else if (!o.children.some(k => k.isLineSegments)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM)); });   // ink, only on the drawn side
+  // shapes drawn many times over (coins, carbon granules, rocks) can't take edge lines: on the drawn side they get an ink
+  // outline from a slightly larger back-faced copy that shares their instance matrices (so it moves with them)
+  const hullM = new THREE.MeshBasicMaterial({ color: '#0b1533', side: THREE.BackSide });
+  hullM.onBeforeCompile = sh => { sh.uniforms.uCut = uCut;
+    sh.vertexShader = 'varying float vWX;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 cutP = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        cutP = instanceMatrix * cutP;
+      #endif
+      vWX = (modelMatrix * cutP).x;`);
+    sh.fragmentShader = 'uniform float uCut; varying float vWX;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vWX < uCut) discard;'); };
+  for (const o of hulls) { const g = o.geometry.clone(); g.computeBoundingBox(); const sz = g.boundingBox.getSize(new THREE.Vector3()), t = .022;
+    g.scale(1 + t * 2 / sz.x, 1 + t * 2 / Math.max(sz.y, .01), 1 + t * 2 / sz.z);
+    const h = new THREE.InstancedMesh(g, hullM, o.count); h.instanceMatrix = o.instanceMatrix; h.frustumCulled = false; h.castShadow = false; o.add(h); }
   // where the cut stands at each stop: station 01 built from the start, each next station drawn in as the camera moves to it
   const CUT = [ST[0] + 4.2, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 16];
   let cutShown = NaN;
