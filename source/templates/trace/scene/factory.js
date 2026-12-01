@@ -208,12 +208,34 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     const mesh = (geo, c, x, y, z, par = scene) => { const m = new THREE.Mesh(geo, typeof c === 'string' ? sm(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
     const keep = o => { o.traverse(k => { k.userData.keep = true; }); return o; };   // not part of the drawing (clouds, sky)
     const rockM = new THREE.MeshStandardMaterial({ color: '#d8ccb9', roughness: .95, flatShading: true }), earthM = new THREE.MeshStandardMaterial({ color: '#a7cf98', roughness: .9, flatShading: true });
-    ST.forEach((x, i) => { const w = i ? 5.8 : 7.6, d = i ? 5.4 : 7.2;
-      mesh(new THREE.BoxGeometry(w + .3, .35, d + .3), earthM, x, -.05, 0);
-      const cone = new THREE.ConeGeometry(Math.max(w, d) * .62, 3.6 + rnd() * 1.6, 9, 3); cone.rotateX(Math.PI); const pa = cone.attributes.position;
-      for (let k = 0; k < pa.count; k++) pa.setXYZ(k, pa.getX(k) * (1 + (rnd() - .5) * .25), pa.getY(k), pa.getZ(k) * (1 + (rnd() - .5) * .25)); cone.computeVertexNormals();
-      const rk = mesh(cone, rockM, x, -.2 - cone.parameters.height / 2, 0); rk.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
-      for (let k = 0; k < 3; k++) mesh(new THREE.IcosahedronGeometry(.25 + rnd() * .35, 0), rockM, x + (rnd() - .5) * w, -3.5 - rnd() * 2.5, (rnd() - .5) * d); });
+    // islands: an irregular rounded outline (the station's floor sits on top, grass all round it), a band of soil, then a
+    // craggy rock mass that narrows to a point, sand-coloured near the top and darker stone below
+    const outline = (rx, rz, seed) => { const pts = []; for (let k = 0; k < 56; k++) { const a = k / 56 * Math.PI * 2;
+        const n = 1 + .07 * Math.sin(a * 3 + seed) + .05 * Math.sin(a * 5 + seed * 2.3) + .03 * Math.sin(a * 9 + seed * 4.1);
+        // a superellipse (squarish but soft) so the island still holds a rectangular floor
+        const c = Math.cos(a), s2 = Math.sin(a), e = .55; pts.push([Math.sign(c) * Math.pow(Math.abs(c), e) * rx * n, Math.sign(s2) * Math.pow(Math.abs(s2), e) * rz * n]); } return pts; };
+    const slab = (pts, y0, y1, mat) => { const sh = new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b)));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: true, bevelThickness: .06, bevelSize: .08, bevelSegments: 2, curveSegments: 4 });
+      g.rotateX(-Math.PI / 2); g.translate(0, y0, 0); return new THREE.Mesh(g, mat); };
+    const underside = (pts, y0, depth, seed) => {   // rings shrinking towards a point, jittered: a loft
+      const R = 7, N = pts.length, pos = [], col = [], idx = [], top = new THREE.Color('#e2d5bf'), bot = new THREE.Color('#8f8a86');
+      for (let r = 0; r <= R; r++) { const t = r / R, sc = Math.pow(1 - t, .85) * (1 - t * .1) + .02, y = y0 - depth * Math.pow(t, .9);
+        const ox = Math.sin(seed + r) * .35 * t, oz = Math.cos(seed * 1.7 + r) * .25 * t;
+        for (let k = 0; k < N; k++) { const j = 1 + (r && r < R ? (rnd() - .5) * .22 : 0); pos.push(pts[k][0] * sc * j + ox, y + (r && r < R ? (rnd() - .5) * .25 : 0), -pts[k][1] * sc * j + oz); const c = top.clone().lerp(bot, Math.pow(t, .7)); col.push(c.r, c.g, c.b); } }
+      for (let r = 0; r < R; r++) for (let k = 0; k < N; k++) { const a = r * N + k, b = r * N + (k + 1) % N, c = a + N, d = b + N; idx.push(a, c, b, b, c, d); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+      g.computeVertexNormals(); const ng = g.toNonIndexed(); ng.computeVertexNormals();
+      return new THREE.Mesh(ng, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: true })); };
+    const soilM = new THREE.MeshStandardMaterial({ color: '#b48f6a', roughness: .95, flatShading: true });
+    ST.forEach((x, i) => { const w = i ? 5.8 : 7.6, d = i ? 5.4 : 7.2, seed = i * 1.9 + .7;
+      const pts = outline(w / 2 + .55, d / 2 + 1.05, seed);
+      const turf = slab(pts, -.12, .1, earthM); turf.position.x = x; turf.castShadow = turf.receiveShadow = true; scene.add(turf);
+      const soil = slab(pts.map(([a, b]) => [a * .985, b * .985]), -.55, -.12, soilM); soil.position.x = x; soil.castShadow = true; scene.add(soil);
+      const rk = underside(pts.map(([a, b]) => [a * .96, b * .96]), -.55, 3.8 + (i % 3) * .9, seed); rk.position.x = x; rk.castShadow = true; scene.add(rk);
+      // hanging roots under the lip, pebbles on the turf, a few stones drifting below
+      for (let k = 0; k < 6; k++) { const q = pts[Math.floor(rnd() * pts.length)], len = .4 + rnd() * .8; const rt = mesh(new THREE.CylinderGeometry(.015, .03, len, 4), '#8a6b4f', x + q[0] * .9, -.6 - len / 2, -q[1] * .9); rt.rotation.z = (rnd() - .5) * .3; rt.castShadow = false; }
+      for (let k = 0; k < 5; k++) { const q = pts[Math.floor(rnd() * pts.length)]; mesh(new THREE.IcosahedronGeometry(.08 + rnd() * .1, 0), rockM, x + q[0] * .86, .12, -q[1] * .86); }
+      for (let k = 0; k < 3; k++) mesh(new THREE.IcosahedronGeometry(.25 + rnd() * .35, 0), rockM, x + (rnd() - .5) * w, -4 - rnd() * 2.5, (rnd() - .5) * d); });
     const tree = (x, z, y, s) => { mesh(new THREE.CylinderGeometry(.05 * s, .07 * s, .4 * s, 6), '#9b7b5b', x, y + .2 * s, z); if (rnd() < .5) mesh(new THREE.ConeGeometry(.32 * s, .95 * s, 7), '#5f9470', x, y + .8 * s, z); else mesh(new THREE.IcosahedronGeometry(.38 * s, 0), '#6aa37a', x, y + .72 * s, z); };
         ST.forEach((x, i) => { const w = i ? 2.9 : 3.8, d = i ? 2.7 : 3.6;
       for (let k = 0; k < (i ? 7 : 4); k++) tree(x - w + .3 + rnd() * (w * 2 - .6), -d + .25 + rnd() * .5, .12, .8 + rnd() * .5);
