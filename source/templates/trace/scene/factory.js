@@ -307,13 +307,22 @@ export async function createFactory(app, el) {
     return [(x0 + x1) / 2 - (l + r) * hh * aspect, (y0 + y1) / 2 - (b + t) * hh, hh];   // left, bottom, half-height
   };
   let W = 0, H = 0, frames = [];
+  // the model is framed into the space the copy leaves free, measured, so at any window size nothing sits under the words
+  const copyEl = el.querySelector('.fx-copy'); let CRo = { l: 0, r: 0, t: 0, b: 0 }, CRs = CRo;
   const fit = () => {
-    const r = stage.getBoundingClientRect(); W = r.width; H = r.height; const narrow = W < 820;
+    const r = stage.getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return;
     R.setPixelRatio(Math.min(devicePixelRatio || 1, app.quality === 'low' ? 1 : 1.5)); R.setSize(W, H, false);
-    // where the model sits (fractions of the stage: left, right, bottom, top): right of the copy on wide screens, under it on phones
-    const OVER = narrow ? [.03, .97, .04, .56] : [.03, .98, .05, .82], AT = narrow ? [.06, .94, .05, .5] : [.42, .96, .08, .84];
-    frames = SETS.map((pts, i) => frame(pts, i ? AT : OVER, W / H));
+    // the copy as it stands at the overview (headline and lede) and at a station (headline and card)
+    const box = sel => { let a = null; for (const e of copyEl.querySelectorAll(sel)) { const q = e.getBoundingClientRect(); if (!q.width) continue; a = a ? { l: Math.min(a.l, q.left), r: Math.max(a.r, q.right), t: Math.min(a.t, q.top), b: Math.max(a.b, q.bottom) } : { l: q.left, r: q.right, t: q.top, b: q.bottom }; }
+      return { l: a.l - r.left - 14, r: a.r - r.left + 14, t: a.t - r.top - 14, b: a.b - r.top + 14 }; };
+    CRo = box('.eyebrow, h2, .lede'); CRs = box('.eyebrow, h2, .fx-card');
+    const place = (C, over) => { const l = C.r / W + .015, top = Math.max(.15, 1 - C.b / H - .02);
+      return { beside: over ? [l, .98, .06, .86] : [l, .97, .08, .84], below: over ? [.03, .97, .04, top] : [.05, .95, .05, top], side: (W - C.r) / W }; };
+    // each framing takes whichever placement, beside the copy or below it, shows the model larger
+    frames = SETS.map((pts, i) => { const P = place(i ? CRs : CRo, !i), a = frame(pts, P.beside, W / H), b = frame(pts, P.below, W / H);
+      return P.side < .3 ? b : a[2] <= b[2] ? a : b; });
   };
+  if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(copyEl);
   fit(); addEventListener('resize', fit);
 
   // ---- signs: one per station, pinned above it ----
@@ -392,10 +401,16 @@ export async function createFactory(app, el) {
     const time = app.reduced ? 0 : (performance.now() - t0) / 1000;
     for (const a of anims) a(time);
     R.render(scene, cam);
+    const boxes = [];
     for (let k = 0; k < signs.length; k++) {
       v.copy(ANCH[k]).project(cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
       signs[k].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      signs[k].style.visibility = x < -60 || x > W + 60 || y < -60 || y > H + 60 ? 'hidden' : '';
+      // a sign never sits on the copy: its box (centred on x, standing above y) is checked against the copy's
+      const sw = signs[k].offsetWidth, sh = signs[k].offsetHeight, l = x - sw / 2, t = y - 56;
+      const C = at > 0 ? CRs : CRo, onCopy = l < C.r && l + sw > C.l && t < C.b && t + sh > C.t;
+      let onSign = false; for (let j = 0; j < k; j++) { const q = boxes[j]; if (q && l < q[2] && l + sw > q[0] && t < q[3] && t + sh > q[1]) onSign = true; }   // nor on another sign
+      const hide = onCopy || onSign || signs[k].classList.contains('dim'); boxes[k] = hide ? null : [l - 4, t - 4, l + sw + 4, t + sh + 4];
+      signs[k].style.visibility = onCopy || onSign || x < -60 || x > W + 60 || y < -60 || y > H + 60 ? 'hidden' : '';
     }
   }, 72);
   return api;

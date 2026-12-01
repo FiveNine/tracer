@@ -431,12 +431,14 @@ html:has(.top.is-hidden) .announce { transform: translateY(-100%); }
 .fx-stage, .fx-signs { position: absolute; inset: 0; }
 .fx-stage canvas { display: block; width: 100%; height: 100%; }
 .fx-signs { pointer-events: none; }
+/* a soft fade of the page behind the copy: wires and drones pass under the words, never through them */
+.fx-copy::before { content: ""; position: absolute; z-index: -1; inset: -60px -90px -50px calc(-1 * var(--pad)); background: radial-gradient(closest-side, rgba(246, 248, 252, .94) 62%, rgba(246, 248, 252, 0)); pointer-events: none; }
 .fx-sign { position: absolute; left: 0; top: 0; margin: -56px 0 0 0; translate: -50% 0; padding: 8px 11px 9px; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(11, 21, 51, .12), inset 0 0 0 1px rgba(11, 21, 51, .08); white-space: nowrap; transition: opacity .4s, box-shadow .3s; will-change: transform; }
 .fx-sign::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: rgba(11, 21, 51, .35); }
 .fx-sign i { display: block; font-style: normal; font-family: var(--font-mono); letter-spacing: .12em; color: var(--blue); }
 .fx-sign b { display: block; margin-top: 4px; font-weight: 600; }
 .fx-sign.on { box-shadow: 0 0 0 2px var(--blue), 0 12px 30px rgba(6, 87, 255, .25); }
-.fx-sign.dim { opacity: .35; }
+.fx-sign.dim { opacity: 0; }   /* at a station only its own sign shows */
 .fx-copy { position: absolute; left: var(--pad); top: calc(80px + 3vh); width: min(440px, 34vw); z-index: 2; }
 .fx-copy .lede { transition: opacity .4s; }
 .fx-card { margin-top: 26px; padding: 18px 20px; border-radius: 16px; background: #fff; box-shadow: 0 18px 50px rgba(11, 21, 51, .12); opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s; }
