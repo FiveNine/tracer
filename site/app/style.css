@@ -342,6 +342,7 @@ html:has(.top.is-hidden) .announce { transform: translateY(-100%); }
 .pt-c { position: absolute; left: 0; top: 0; width: min(980px, 64vw, 108vh); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: #1b2747; transform-origin: 50% 50%; cursor: inherit;
   transition: transform 1.1s cubic-bezier(.65, 0, .2, 1), opacity .7s ease, box-shadow .4s; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
 .pt-c.no-anim { transition: none; }
+.pt.is-fling .pt-c { transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .5s ease, box-shadow .4s; }
 .pt-c span { position: absolute; inset: 0; background: center / cover; transform: scale(1.12); transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
 .pt-c.is-on span { transform: scale(1); }
 .pt-c.is-peek { cursor: pointer; z-index: 2; box-shadow: 0 30px 90px rgba(0, 0, 0, .55); }   /* the big one runs to the edge: the next sits over it */

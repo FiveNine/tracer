@@ -416,8 +416,8 @@ function portal() {
   const md = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   let i = 0, moving = false, hover = false, seen = false, paused = !!app.reduced;
   const off = k => { let d = ((k - i) % n + n) % n; return d === n - 1 ? -1 : d; };   // -1: just left, 0: shown, 1: peeking, 2+: waiting off screen
-  const last = cs.map(() => 0), base = cs.map(() => [0, 0, 1]);
-  let D = 0;
+  const last = cs.map(() => 0);
+  let D = 0, slotAt = () => [0, 0, 1, 1];
   // where each slot sits, from the stage's size: shown large left of centre, the next half off the right edge
   function layout(instant) {
     const W = stage.offsetWidth, H = stage.offsetHeight, narrow = W < 700;
@@ -425,12 +425,12 @@ function portal() {
     const cx = narrow ? W / 2 : Math.max(W * 0.44, D / 2 + 20), cy = H / 2;   // as large as the screen allows, clear of the copy
     const slot = d => d === 0 ? [cx, cy, 1, 1] : d === 1 ? [narrow ? W + D * 0.1 : W - D * 0.02, cy + (narrow ? 0 : D * 0.2), narrow ? 0.36 : 0.4, 1]
       : d === -1 ? [cx - D * 0.55, cy, 0.7, 0] : [W + D * 1.2, cy, 0.4, 1];
+    slotAt = slot;
     cs.forEach((c, k) => {
       const d = off(k), [x, y, sc, o] = slot(d);
       // a circle that wraps round from the far left to the right goes there unseen
       const jump = instant || (last[k] < 0 && d > 0) || (last[k] > 1 && d > 1) || (last[k] > 1 && d < 0);   // (and back, when dragged the other way)
       c.classList.toggle('no-anim', jump);
-      base[k] = [x - D / 2, y - D / 2, sc];
       c.style.transform = `translate(${(x - D / 2).toFixed(1)}px, ${(y - D / 2).toFixed(1)}px) scale(${sc})`;
       c.style.opacity = o; c.classList.toggle('is-on', d === 0); c.classList.toggle('is-peek', d === 1);
       c.tabIndex = d === 1 ? 0 : -1;
@@ -483,15 +483,25 @@ function portal() {
       cs.forEach(c => c.classList.add('no-anim'));
     }
     const now = performance.now(); dn.v = (dx - dn.dx) / Math.max(1, now - dn.t); dn.t = now; dn.dx = dx;
-    const m = dx / (1 + Math.abs(dx) / (D * 1.4));   // a little resistance the further it goes
-    cs.forEach((c, k) => { const [x, y, sc] = base[k]; c.style.transform = `translate(${(x + m * (off(k) === 0 ? 1 : 0.8)).toFixed(1)}px, ${y.toFixed(1)}px) scale(${sc})`;
-      if (off(k) === 0) c.style.opacity = Math.max(0.25, 1 + Math.min(0, m) / (D * 0.5)).toFixed(3); });   // the shown one fades as it is pulled over the copy, as it does when it leaves
+    // every circle travels part of the way to the slot it is heading for: pulled left, the shown one slides off and
+    // fades while the peeking one grows into its place; pulled right, the last one comes back
+    const dir = dx < 0 ? 1 : -1, reach = Math.abs(slotAt(1)[0] - slotAt(0)[0]) || D;
+    let q = Math.abs(dx) / reach; q = q > 1 ? 1 + (q - 1) * 0.15 : q;   // a little give past a full step
+    const lerp = (a, b) => a + (b - a) * q;
+    cs.forEach((c, k) => {
+      const d = off(k), to = d - dir;
+      if (to < -1 || to > n - 2 || (d === -1 && dir > 0) || (d > 1 && to === -1)) return;   // the ones out of sight stay put
+      const A = slotAt(d), B = slotAt(to), sc = lerp(A[2], B[2]);
+      c.style.transform = `translate(${(lerp(A[0], B[0]) - D / 2).toFixed(1)}px, ${(lerp(A[1], B[1]) - D / 2).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      c.style.opacity = Math.max(0, Math.min(1, lerp(A[3], B[3]))).toFixed(3);
+    });
   });
   const release = e => {
     if (!dn || e.pointerId !== dn.id) return;
     const d = dn; dn = null; if (!d.on) return;
     el.classList.remove('is-drag'); cs.forEach(c => c.classList.remove('no-anim'));
-    const dir = d.dx < -Math.min(80, D * 0.12) || d.v < -0.5 ? 1 : d.dx > Math.min(80, D * 0.12) || d.v > 0.5 ? -1 : 0;
+    el.classList.add('is-fling'); setTimeout(() => el.classList.remove('is-fling'), 700);   // from where the hand left it, ease out (no slow start)
+    const th = Math.min(120, (Math.abs(slotAt(1)[0] - slotAt(0)[0]) || D) * 0.25), dir = d.dx < -th || d.v < -0.5 ? 1 : d.dx > th || d.v > 0.5 ? -1 : 0;
     if (dir) { el.classList.remove('is-moving'); go((i + dir + n) % n); }
     else { layout(false); setTimeout(() => { if (!moving) { el.classList.remove('is-moving'); run(); } }, 600); }
   };
