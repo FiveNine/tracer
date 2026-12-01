@@ -397,7 +397,7 @@ export async function createFactory(app, el) {
         ${only}
         float seam = 1.0 - smoothstep(0.0, 0.05, abs(vWX - uCut));
         if (vWX > uCut) {   // paper
-          gl_FragColor = vec4(0.965, 0.973, 0.988, 1.0);
+          gl_FragColor = vec4(0.965, 0.973, 0.988, gl_FragColor.a);   // keeps its own alpha: glass stays see-through on paper too
           // (shapes without edge lines get an ink outline from their hull, below)
         }
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.024, 0.341, 1.0), seam);
