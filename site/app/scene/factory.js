@@ -273,7 +273,7 @@ export async function createFactory(app, el) {
   const HT = [3, 4.6, 4.2, 3.6, 3.4, 8.4];   // how tall each station is (for its framing and its sign)
   const SETS = [box(ST[0] - 3.9, ST[5] + 3.2, -3.6, 3.6, 2).concat([new THREE.Vector3(ST[5], 8.8, -.5), new THREE.Vector3(ST[0], -5, 0), new THREE.Vector3(ST[3], -6, 0)]),
     ...ST.map((x, i) => box(x - (i ? 3 : 3.9), x + 3, -3, 3, HT[i] + .5))];
-  const STOPS = [1, 1, 2, 3, 4, 5, 6, 0];   // opens close on station 01 (held while it is drawn in), each station in turn, then out to the whole line
+  const STOPS = [1, 2, 3, 4, 5, 6, 0];   // opens close on station 01 (already built), each station in turn, then out to the whole line
   const frame = (pts, rect, aspect) => {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3();
     for (const p of pts) { v.copy(p).applyMatrix4(inv); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
@@ -294,8 +294,7 @@ export async function createFactory(app, el) {
   const ANCH = ST.map((x, i) => new THREE.Vector3(x, HT[i] + .1, i === 5 ? -.5 : 0));
   const signs = items.map((it, i) => { const d = document.createElement('div'); d.className = 'fx-sign'; d.innerHTML = `<i>0${i + 1}</i><b></b>`; d.querySelector('b').textContent = it.sign || it.title; signsBox.appendChild(d); return d; });
 
-  // ---- the line is drawn into being: a sheet of light moves along with the scroll; everything ahead of it is still an ink
-  // drawing on paper, everything behind it the finished world ----
+  // ---- the line is drawn into being: until a station is built it is an ink drawing on paper ----
   const inkM = new THREE.LineBasicMaterial({ color: '#0b1533', transparent: true, opacity: .55 }), paperM = new THREE.MeshBasicMaterial({ color: '#f6f8fc', transparent: true, opacity: .9 });
   const drawn = [];
   scene.updateMatrixWorld(true);
@@ -303,17 +302,19 @@ export async function createFactory(app, el) {
     const c = new THREE.Vector3(); if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m); c.add(v.setFromMatrixPosition(m)); } c.divideScalar(Math.max(1, o.count)).applyMatrix4(o.matrixWorld); } else o.getWorldPosition(c);
     let edge = o.children.find(k => k.isLineSegments);
     const own = !edge; if (own && !o.isInstancedMesh) { edge = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM); edge.visible = false; o.add(edge); }
-    drawn.push({ o, x: c.x, mat: o.material, cast: o.castShadow, edge, edgeMat: edge && edge.material, own, isDrawn: false }); });
+    const st = ST.reduce((b, x, k) => Math.abs(x - c.x) < Math.abs(ST[b] - c.x) ? k : b, 0);
+    drawn.push({ o, x: c.x, y: c.y, st, mat: o.material, cast: o.castShadow, edge, edgeMat: edge && edge.material, own, isDrawn: false }); });
   const setDrawn = (d, on) => { if (d.isDrawn === on) return; d.isDrawn = on;
     if (d.o.isInstancedMesh) { d.o.visible = !on; return; }
     d.o.material = on ? paperM : d.mat; d.o.castShadow = on ? false : d.cast;
     if (d.edge) { d.edge.material = on ? inkM : d.edgeMat; d.edge.visible = on || !d.own; } };
-  const sheet = new THREE.Group(); scene.add(sheet);
-  { const pl = new THREE.Mesh(new THREE.PlaneGeometry(9, 15), new THREE.MeshBasicMaterial({ color: '#0657ff', transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false })); pl.rotation.y = Math.PI / 2; pl.position.y = 1.5; sheet.add(pl);
-    sheet.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-6, -4.5], [9, -4.5], [9, 4.5], [-6, 4.5]].map(([y, z]) => new THREE.Vector3(0, y, z))), new THREE.LineBasicMaterial({ color: '#0657ff' }))); }
-  // where the sheet stands at each stop: before the line, then just past each station, then beyond the end
-  const SCAN = [ST[0] - 4.5, ST[0] + 4, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 12];
-  let scanShown = 1e9;
+  // each island builds from the bottom up as the camera heads to it: a thin ring of light rises round it; below the ring
+  // the finished world, above it still the drawing (station 01 is built from the start)
+  const rings = ST.map((x, i) => { const w = (i ? 5.8 : 7.6) / 2 + .35, d = (i ? 5.4 : 7.2) / 2 + .35;
+    const r = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, b]) => new THREE.Vector3(a, 0, b))), new THREE.LineBasicMaterial({ color: '#0657ff', transparent: true }));
+    r.position.x = x; r.visible = false; scene.add(r);
+    return r; });
+  const LOW = -6.5, HIGH = 9.5, levels = ST.map((_, i) => i ? LOW : HIGH), shownLv = ST.map(() => NaN);
   let seen = false, p = 0, shown = -1;
   const t0 = performance.now();
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0 }).observe(el);
@@ -337,10 +338,12 @@ export async function createFactory(app, el) {
       bars.forEach((b, k) => b.classList.toggle('on', k === at - 1));
       if (at > 0) { const it = items[at - 1]; T.n.textContent = `0${at} / 0${items.length}`; T.t.textContent = it.title; T.b.textContent = it.body; }
     }
-    // the sheet: rests on the stop's place, glides with the camera between stops (so each station is drawn as you arrive)
-    const sx = SCAN[i] + (SCAN[i + 1] - SCAN[i]) * e;
-    sheet.position.x = sx; sheet.visible = sx > ST[0] - 5.5 && sx < ST[5] + 8;
-    if (Math.abs(sx - scanShown) > .02) { scanShown = sx; for (const d of drawn) setDrawn(d, d.x > sx); }
+    // the build: station k rises from halfway along the camera's glide to it, finishing as the camera settles there
+    for (let k = 1; k < ST.length; k++) { const q = Math.min(1, Math.max(0, (p - (k - 1) - .4) / .55)), u = q * q * (3 - 2 * q);
+      levels[k] = LOW + (HIGH - LOW) * u; }
+    for (let k = 0; k < ST.length; k++) { const L = levels[k]; if (Math.abs(L - shownLv[k]) < .01) continue; shownLv[k] = L;
+      rings[k].position.y = L; rings[k].visible = L > LOW + .3 && L < HIGH - .3; rings[k].material.opacity = Math.min(1, (HIGH - L) / 3, (L - LOW) / 2);
+      for (const d of drawn) if (d.st === k) setDrawn(d, d.y > L); }
     const time = app.reduced ? 0 : (performance.now() - t0) / 1000;
     for (const a of anims) a(time);
     R.render(scene, cam);
