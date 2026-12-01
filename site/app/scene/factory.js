@@ -61,6 +61,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   const granG = new THREE.IcosahedronGeometry(.07, 0), granM = new THREE.MeshStandardMaterial({ color: '#2a2f3a', roughness: .9, flatShading: true });
   const labelTex = (txt, bg = '#ffffff', fg = '#0b1533', w = 256, h = 128, fs = 52) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = `600 ${fs}px Space Grotesk`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 3); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
   const tonneTex = labelTex('1 t CO₂', '#ffffff', '#0b1533', 256, 128, 50);
+  const moundM = new THREE.MeshStandardMaterial({ color: '#2a2f3a' }); moundM.userData.cut = 'drawn';
   const crate = (x, z = 0, sealed = false, y = .98) => {
     const g = new THREE.Group(); g.position.set(x, y - .31, z); scene.add(g);
     part(new THREE.BoxGeometry(.66, .06, .66), '#f3f5fa', 0, .03, 0, g);
@@ -69,7 +70,9 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     for (const [dx, dz] of [[.3, .3], [-.3, .3], [.3, -.3], [-.3, -.3]]) part(new THREE.BoxGeometry(.07, .58, .07), '#f3f5fa', dx, .3, dz, g, false);
     const o = new THREE.Object3D(), im = new THREE.InstancedMesh(granG, granM, 60); im.castShadow = true;
     for (let i = 0; i < 60; i++) { const r = Math.sqrt(rnd()) * .27, a = rnd() * 6.28; o.position.set(Math.cos(a) * r, .5 + (.27 - r) * .5 + rnd() * .05, Math.sin(a) * r); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.scale.setScalar(.7 + rnd() * .7); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
-    g.add(im);
+    g.add(im); granM.userData.cut = 'built';
+    // on the drawn side the heap is one mound, outlined along its edges like every other drawn part
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(.27, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), moundM); mound.scale.y = .5; mound.position.y = .5; g.add(mound);
     const lab = new THREE.Mesh(new THREE.PlaneGeometry(.42, .21), new THREE.MeshBasicMaterial({ map: tonneTex })); lab.position.set(0, .31, .33); g.add(lab);
     if (sealed) { for (const dz of [.335, -.335]) part(new THREE.BoxGeometry(.09, .6, .012), BLUE, -.12, .31, dz, g, false); part(new THREE.BoxGeometry(.09, .012, .68), BLUE, -.12, .615, 0, g, false);
       const seal = part(new THREE.CylinderGeometry(.13, .13, .03, 28), BLUE, .2, .31, .345, g, false); seal.rotation.x = Math.PI / 2; part(new THREE.TorusGeometry(.08, .012, 8, 24), '#ffffff', .2, .31, .362, g, false); }
@@ -334,7 +337,9 @@ export async function createFactory(app, el) {
           cutP = instanceMatrix * cutP;
         #endif
         vWX = (modelMatrix * cutP).x;`);
+      const only = m.userData.cut === 'built' ? 'if (vWX > uCut) discard;' : m.userData.cut === 'drawn' ? 'if (vWX < uCut) discard;' : '';
       sh.fragmentShader = 'uniform float uCut; varying float vWX;\n' + sh.fragmentShader.replace(/}\s*$/, `
+        ${only}
         float seam = 1.0 - smoothstep(0.0, 0.05, abs(vWX - uCut));
         if (vWX > uCut) {   // paper
           gl_FragColor = vec4(0.965, 0.973, 0.988, 1.0);
@@ -342,27 +347,22 @@ export async function createFactory(app, el) {
         }
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.024, 0.341, 1.0), seam);
       }`); };
+    if (m.userData.cut) m.customProgramCacheKey = () => 'cut-' + m.userData.cut;
     m.needsUpdate = true; };
   scene.traverse(o => { if (o.isMesh && o.userData.keep) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });   // the sky stays out of it
   scene.traverse(o => { if (!o.isMesh || o.userData.keep || !o.visible) return;
     (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch);
     if (o.isInstancedMesh) hulls.push(o);
     else if (!o.children.some(k => k.isLineSegments)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM)); });   // ink, only on the drawn side
-  // shapes drawn many times over (coins, carbon granules, rocks) can't take edge lines: on the drawn side they get an ink
-  // outline from a slightly larger back-faced copy that shares their instance matrices (so it moves with them)
-  const hullFor = shell => { const hullM = new THREE.MeshBasicMaterial({ color: '#0b1533', side: THREE.BackSide }); hullM.userData.shell = { value: shell }; hullM.customProgramCacheKey = () => 'hull' + shell;
-  hullM.onBeforeCompile = sh => { sh.uniforms.uCut = uCut; sh.uniforms.uShell = hullM.userData.shell;
-    sh.vertexShader = 'uniform float uShell; varying float vWX;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n      transformed += normalize(position + 1e-5) * uShell;   // a thin, even shell: the same offset everywhere, no seams').replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 cutP = vec4(transformed, 1.0);
-      #ifdef USE_INSTANCING
-        cutP = instanceMatrix * cutP;
-      #endif
-      vWX = (modelMatrix * cutP).x;`);
-    sh.fragmentShader = 'uniform float uCut; varying float vWX;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vWX < uCut) discard;'); };
-    return hullM; };
-  const hullCoin = hullFor(.013), hullGrain = hullFor(.006);
-  for (const o of hulls) {
-    const h = new THREE.InstancedMesh(o.geometry, o.geometry.type === 'CylinderGeometry' ? hullCoin : hullGrain, o.count); h.instanceMatrix = o.instanceMatrix; h.frustumCulled = false; h.castShadow = false; o.add(h); }
+  // coins are drawn many times over (one instanced mesh), so they can't carry edge lines of their own: one set of the coin's
+  // edges is drawn per coin, from the same instance matrices, so the lines move with the coins (drawn side only)
+  const edgeLinesM = new THREE.ShaderMaterial({ uniforms: { uCut }, transparent: true,
+    vertexShader: 'attribute mat4 iM; varying float vWX; void main() { vec4 wp = modelMatrix * iM * vec4(position, 1.0); vWX = wp.x; gl_Position = projectionMatrix * viewMatrix * wp; }',
+    fragmentShader: 'uniform float uCut; varying float vWX; void main() { if (vWX < uCut) discard; gl_FragColor = vec4(0.043, 0.082, 0.2, 0.55); }' });
+  for (const o of hulls) { if (o.geometry.type !== 'CylinderGeometry') continue;
+    const e = new THREE.EdgesGeometry(o.geometry, 32), g = new THREE.InstancedBufferGeometry();
+    g.setAttribute('position', e.attributes.position); g.setAttribute('iM', o.instanceMatrix); g.instanceCount = o.count;
+    const l = new THREE.LineSegments(g, edgeLinesM); l.frustumCulled = false; o.add(l); }
   // where the cut stands at each stop: station 01 built from the start, each next station drawn in as the camera moves to it
   const CUT = [ST[0] + 4.2, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 16];
   let cutShown = NaN;
