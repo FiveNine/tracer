@@ -14,7 +14,7 @@ import { mergeVertices as mergeVerts } from 'three/addons/utils/BufferGeometryUt
 
 const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647)(11);
 
-async function buildScene(o, anims) {
+export async function buildScene(o, anims) {
   const scene = new THREE.Scene();
   
 const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
@@ -36,7 +36,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   // ---- ground: paper with a faint grid ----
   { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#e9edf5'; x.fillRect(0, 0, 256, 256); x.strokeStyle = 'rgba(11,21,51,.07)'; x.lineWidth = 2; for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(200, 200); t.encoding = THREE.sRGBEncoding;
-    const g = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g); }
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; g.visible = false; scene.add(g); }   // the stations float on islands instead
   // ---- the line: stations spaced along one diagonal conveyor ----
   // x runs left → right along the line; each station has its own pad
   const ST = [-17, -8.5, -1, 6.5, 14, 21];
@@ -162,23 +162,25 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     for (let i = 0; i < 4; i++) part(new THREE.CylinderGeometry(.22, .22, .06, 28), '#ffffff', 1.0 + (i % 2) * .1, 1.34 + i * .065, .45, g).material = M('#2775ca');
     coinFlow(8.9, 3, [-.2, .2], .42, .45);
   }
-  // 05 · rabbit: a glazed rabbit bank (a generated model, its own colours). CRRT coins drop in through the slot on its
-  // back and are gone for good; a certificate comes out
-  { const g = group(ST[4] + .1, .1, 2.55);   // three-quarter on, so the white backs of the ears show
-    const gl = o.model ? await new GLTFLoader().loadAsync(o.model).catch(() => null) : null;
-    if (gl) {
-      const m = gl.scene; const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), k = 3.6 / sz.y;
-      m.scale.setScalar(k); m.position.set(-(box.min.x + sz.x / 2) * k, -box.min.y * k + .3, -(box.min.z + sz.z / 2) * k);
-      // its own colours (white glaze, blue ears and collar), lit like the rest of the scene; both sides, so no seam ever shows through
-      m.traverse(c => { if (!c.isMesh) return; const src = c.material; c.material = new THREE.MeshStandardMaterial({ map: src.map || null, color: src.map ? '#ffffff' : '#eef1f7', roughness: .38, metalness: 0, side: THREE.DoubleSide }); c.castShadow = c.receiveShadow = true; });
-      g.add(m);
-    }
-    part(new THREE.TorusGeometry(1.15, .07, 12, 48), BLUE, 0, .38, 0, g, false).rotation.x = Math.PI / 2;   // a blue ring it sits in
-    // grams dropping into the slot
+  // 05 · Rabbit: a hutch-shaped vault (the protocol's retirement container, not the mascot). Coins drop through the slot
+  // in its roof and never come out; the door carries the blue seal; a certificate slides out in front
+  { const g = group(ST[4] + .1, .1, 0);
+    part(rbox(2.3, 1.7, 1.9, .1), WHITE, 0, 1.15, 0, g);                                   // the body
+    for (const s of [-1, 1]) { const r = part(rbox(2.5, .12, 1.25, .04), WHITE, 0, 2.38, s * .52, g); r.rotation.x = s * .62; }   // the pitched roof
+    part(rbox(2.5, .08, .1, .03), BLUE, 0, 2.72, 0, g, false);                             // ridge
+    part(rbox(.7, .05, .14, .03), INK, 0, 2.77, 0, g, false);                              // the coin slot
+    part(rbox(.08, 1.3, 1.3, .06), '#eef1f8', 1.17, 1.05, 0, g);                          // the door, facing the line's end
+    for (let i = 0; i < 4; i++) part(new THREE.BoxGeometry(.02, 1.1, .03), '#c9d1e2', 1.22, 1.05, -.42 + i * .28, g, false);   // its bars
+    const seal = part(new THREE.CylinderGeometry(.3, .3, .05, 32), BLUE, 1.24, 1.15, 0, g, false); seal.rotation.z = Math.PI / 2;
+    part(new THREE.TorusGeometry(.18, .025, 8, 28), WHITE, 1.27, 1.15, 0, g, false).rotation.y = Math.PI / 2;
+    part(new THREE.CylinderGeometry(.06, .06, .5, 12), '#c9d1e2', 1.3, .75, .5, g, false).rotation.x = Math.PI / 2;   // the latch
+    for (const z of [-.95, .95]) for (const x of [-1, 1]) part(rbox(.16, .3, .16, .04), WHITE, x * .95, .2, z * .8, g);   // little feet
+    // a stack of retired coins seen through the bars
+    { const st = []; for (let k = 0; k < 7; k++) st.push([ST[4] + 1.02, .55 + k * .048, .1 + .1]); placed(st); }
     { const n = 14, im = coins(n), ob = new THREE.Object3D();
 
       // coins leave the belt one by one, turn on edge and drop into the slot on the rabbit's back
-      anims.push(t => { for (let i = 0; i < n; i++) { const u = (i / n + t * .14) % 1, h = Math.sin(u * Math.PI); ob.position.set(ST[4] - 2.4 + u * 2.3, .8 + h * 2 * (1 - u * .2) + u * 1.5, .1 - u * .6); ob.rotation.set(0, 0, Math.min(1, u * 1.6) * Math.PI / 2); ob.scale.setScalar(u > .92 ? (1 - u) * 12.5 : 1); ob.updateMatrix(); im.setMatrixAt(i, ob.matrix); } im.instanceMatrix.needsUpdate = true; }); }
+      anims.push(t => { for (let i = 0; i < n; i++) { const u = (i / n + t * .14) % 1, h = Math.sin(u * Math.PI); ob.position.set(ST[4] - 2.4 + u * 2.5, .8 + h * 1.6 + u * 2.1, .1); ob.rotation.set(0, 0, Math.min(1, u * 1.6) * Math.PI / 2); ob.scale.setScalar(u > .92 ? (1 - u) * 12.5 : 1); ob.updateMatrix(); im.setMatrixAt(i, ob.matrix); } im.instanceMatrix.needsUpdate = true; }); }
     // the certificate, out in front, with its blue seal
     const cert = new THREE.Group(); cert.position.set(ST[4] + 1.4, .42, 2.1); cert.rotation.set(0, -.5, 0); scene.add(cert);
     part(rbox(1.1, .03, .8, .02), '#ffffff', 0, 0, 0, cert);
@@ -200,11 +202,49 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(80)), new THREE.LineDashedMaterial({ color: BLUE, dashSize: .3, gapSize: .2 })); l.computeLineDistances(); scene.add(l); }
   }
   
+
+  // ---- the world: every station on its own floating island, with trees and people, and a busy sky ----
+  { const SM = {}, sm = c => SM[c] ||= new THREE.MeshStandardMaterial({ color: c, roughness: .85, flatShading: true });
+    const mesh = (geo, c, x, y, z, par = scene) => { const m = new THREE.Mesh(geo, typeof c === 'string' ? sm(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
+    const keep = o => { o.traverse(k => { k.userData.keep = true; }); return o; };   // not part of the drawing (clouds, sky)
+    const rockM = new THREE.MeshStandardMaterial({ color: '#d8ccb9', roughness: .95, flatShading: true }), earthM = new THREE.MeshStandardMaterial({ color: '#a7cf98', roughness: .9, flatShading: true });
+    ST.forEach((x, i) => { const w = i ? 5.8 : 7.6, d = i ? 5.4 : 7.2;
+      mesh(new THREE.BoxGeometry(w + .3, .35, d + .3), earthM, x, -.05, 0);
+      const cone = new THREE.ConeGeometry(Math.max(w, d) * .62, 3.6 + rnd() * 1.6, 9, 3); cone.rotateX(Math.PI); const pa = cone.attributes.position;
+      for (let k = 0; k < pa.count; k++) pa.setXYZ(k, pa.getX(k) * (1 + (rnd() - .5) * .25), pa.getY(k), pa.getZ(k) * (1 + (rnd() - .5) * .25)); cone.computeVertexNormals();
+      const rk = mesh(cone, rockM, x, -.2 - cone.parameters.height / 2, 0); rk.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
+      for (let k = 0; k < 3; k++) mesh(new THREE.IcosahedronGeometry(.25 + rnd() * .35, 0), rockM, x + (rnd() - .5) * w, -3.5 - rnd() * 2.5, (rnd() - .5) * d); });
+    const tree = (x, z, y, s) => { mesh(new THREE.CylinderGeometry(.05 * s, .07 * s, .4 * s, 6), '#9b7b5b', x, y + .2 * s, z); if (rnd() < .5) mesh(new THREE.ConeGeometry(.32 * s, .95 * s, 7), '#5f9470', x, y + .8 * s, z); else mesh(new THREE.IcosahedronGeometry(.38 * s, 0), '#6aa37a', x, y + .72 * s, z); };
+    const PC = ['#0657ff', '#f2a65a', '#e8eef9', '#2f9a6a', '#d9534f', '#0b1533'];
+    // people stand at their work (still: small figures on a loop read as robotic)
+    const person = (x, z, y, ry) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); mesh(new THREE.CapsuleGeometry(.09, .22, 4, 8), PC[Math.floor(rnd() * PC.length)], 0, .24, 0, g); mesh(new THREE.SphereGeometry(.08, 10, 8), '#f1c9a5', 0, .5, 0, g); };
+    ST.forEach((x, i) => { const w = i ? 2.9 : 3.8, d = i ? 2.7 : 3.6;
+      for (let k = 0; k < (i ? 7 : 4); k++) tree(x - w + .3 + rnd() * (w * 2 - .6), -d + .25 + rnd() * .5, .12, .8 + rnd() * .5);
+      for (let k = 0; k < 3; k++) tree(x + w - .3 - rnd() * .3, -d + 1 + rnd() * 2.2, .12, .6 + rnd() * .4);
+      for (let k = 0; k < 4; k++) person(x - w + .6 + rnd() * (w * 2 - 1.2), 1.4 + rnd() * 1.1, .3, rnd() * 6.28); });
+    // drones ferry crates and coins between islands, bobbing gently
+    const drone = (x0, x1, y, z, cargo, ph) => { const g = new THREE.Group(); scene.add(g); mesh(new THREE.BoxGeometry(.45, .1, .45), '#ffffff', 0, 0, 0, g);
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { mesh(new THREE.BoxGeometry(.3, .03, .03), '#c9d1e2', a * .25, .02, b * .25, g).rotation.y = Math.PI / 4; mesh(new THREE.CylinderGeometry(.16, .16, .01, 16), '#bcd2ff', a * .38, .07, b * .38, g); }
+      mesh(new THREE.CylinderGeometry(.006, .006, .5, 4), '#0b1533', 0, -.3, 0, g);
+      if (cargo === 'coin') mesh(new THREE.CylinderGeometry(.2, .2, .06, 24), BLUE, 0, -.6, 0, g).rotation.x = Math.PI / 2; else mesh(new THREE.BoxGeometry(.4, .4, .4), '#ffffff', 0, -.72, 0, g);
+      anims.push(t => { const u = (Math.sin(t * .18 + ph) + 1) / 2; g.position.set(x0 + (x1 - x0) * u, y + Math.sin(t * 1.3 + ph) * .08, z); g.rotation.y = Math.sin(t * .18 + ph) * .15; }); };
+    drone(-14, -10, 3.4, 2.6, 'crate', 0); drone(-6, -2.5, 4.6, -2.2, 'crate', 2); drone(1.5, 5, 4.1, 2.8, 'coin', 4); drone(8.5, 12.5, 4.8, -2.4, 'coin', 1); drone(16, 19.5, 3.8, 2.5, 'coin', 3);
+    // balloons drift up and down slowly; clouds drift along under the islands
+    const balloon = (x, y, z, ph) => { const g = keep(new THREE.Group()); scene.add(g); mesh(new THREE.SphereGeometry(1, 20, 16), '#ffffff', 0, 0, 0, g).scale.set(1, 1.15, 1);
+      for (let k = 0; k < 6; k++) mesh(new THREE.SphereGeometry(1.01, 20, 16, k / 6 * 6.28, .32), BLUE, 0, 0, 0, g).scale.set(1, 1.15, 1); mesh(new THREE.BoxGeometry(.4, .3, .4), '#c9a77a', 0, -1.7, 0, g);
+      anims.push(t => g.position.set(x + Math.sin(t * .05 + ph) * .8, y + Math.sin(t * .23 + ph) * .35, z)); };
+    balloon(6, 10.5, -7, 0); balloon(23, 8, -3, 2);
+    const cm = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 });
+    for (let k = 0; k < 14; k++) { const c = keep(new THREE.Group()), s = k < 12 ? 1 : .75; for (let j = 0; j < 5; j++) { const m = new THREE.Mesh(new THREE.SphereGeometry((.7 + rnd() * .7) * s, 14, 10), cm); m.position.set((j * .9 - 2) * s, rnd() * .4 * s, (rnd() - .5) * .8 * s); m.scale.y = .6; c.add(m); }
+      const x = -22 + rnd() * 48, y = k < 12 ? -3.5 - rnd() * 4 : 8.5 + rnd(), z = k < 12 ? -6 + rnd() * 14 : -7; scene.add(c); c.userData.keep = true; anims.push(t => c.position.set(-24 + (((x + 24) + t * .15) % 52), y, z)); }
+    scene.traverse(o => { if (o.userData.keep) o.traverse(k => { k.userData.keep = true; }); });   // clouds and balloons stay solid, whole
+  }
+
   // ---- light ----
   scene.add(new THREE.HemisphereLight('#ffffff', '#aeb8cf', .75));
   const sun = new THREE.DirectionalLight('#fffaf2', 1.45); sun.position.set(-14, 26, 18); sun.castShadow = true;
   sun.shadow.mapSize.set(o.shadow, o.shadow); sun.shadow.radius = 5; sun.shadow.bias = -.0004;
-  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 18, bottom: -18, near: 1, far: 80 }); sun.target.position.set(2, 0, 0); scene.add(sun, sun.target);
+  Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 30, bottom: -30, near: 1, far: 90 }); sun.target.position.set(2, 0, 0); scene.add(sun, sun.target);
   return { scene, ST };
 }
 
@@ -217,7 +257,7 @@ export async function createFactory(app, el) {
   let R;
   try { R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { el.classList.add('fx-nogl'); return null; }
   R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-  R.setClearColor('#e9edf5', 1);
+  R.setClearColor('#f6f8fc', 1);
   stage.appendChild(R.domElement);
   await document.fonts.ready;   // the signs painted on the parts use the site's fonts
   const anims = [];
@@ -230,10 +270,10 @@ export async function createFactory(app, el) {
   cam.position.copy(LOOK).addScaledVector(DIR, 60); cam.lookAt(LOOK); cam.updateMatrixWorld();
   const inv = cam.matrixWorldInverse.clone();
   const box = (x0, x1, z0, z1, y1) => { const p = []; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, y1]) p.push(new THREE.Vector3(x, y, z)); return p; };
-  const HT = [3, 4.6, 4.2, 3.6, 4.6, 8.4];   // how tall each station is (for its framing and its sign)
-  const SETS = [box(ST[0] - 3.9, ST[5] + 3.2, -3.6, 3.6, 2).concat([new THREE.Vector3(ST[5], 8.8, -.5)]),
+  const HT = [3, 4.6, 4.2, 3.6, 3.4, 8.4];   // how tall each station is (for its framing and its sign)
+  const SETS = [box(ST[0] - 3.9, ST[5] + 3.2, -3.6, 3.6, 2).concat([new THREE.Vector3(ST[5], 8.8, -.5), new THREE.Vector3(ST[0], -5, 0), new THREE.Vector3(ST[3], -6, 0)]),
     ...ST.map((x, i) => box(x - (i ? 3 : 3.9), x + 3, -3, 3, HT[i] + .5))];
-  const STOPS = [0, 1, 2, 3, 4, 5, 6, 0];   // the whole line, each station, the whole line again
+  const STOPS = [0, 0, 1, 2, 3, 4, 5, 6, 0];   // the whole line (held for a full step first), each station, the whole line again
   const frame = (pts, rect, aspect) => {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3();
     for (const p of pts) { v.copy(p).applyMatrix4(inv); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
@@ -254,6 +294,26 @@ export async function createFactory(app, el) {
   const ANCH = ST.map((x, i) => new THREE.Vector3(x, HT[i] + .1, i === 5 ? -.5 : 0));
   const signs = items.map((it, i) => { const d = document.createElement('div'); d.className = 'fx-sign'; d.innerHTML = `<i>0${i + 1}</i><b></b>`; d.querySelector('b').textContent = it.sign || it.title; signsBox.appendChild(d); return d; });
 
+  // ---- the line is drawn into being: a sheet of light moves along with the scroll; everything ahead of it is still an ink
+  // drawing on paper, everything behind it the finished world ----
+  const inkM = new THREE.LineBasicMaterial({ color: '#0b1533', transparent: true, opacity: .55 }), paperM = new THREE.MeshBasicMaterial({ color: '#f6f8fc', transparent: true, opacity: .9 });
+  const drawn = [];
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => { if (!o.isMesh || o.userData.keep || !o.visible) return;
+    const c = new THREE.Vector3(); if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m); c.add(v.setFromMatrixPosition(m)); } c.divideScalar(Math.max(1, o.count)).applyMatrix4(o.matrixWorld); } else o.getWorldPosition(c);
+    let edge = o.children.find(k => k.isLineSegments);
+    const own = !edge; if (own && !o.isInstancedMesh) { edge = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM); edge.visible = false; o.add(edge); }
+    drawn.push({ o, x: c.x, mat: o.material, cast: o.castShadow, edge, edgeMat: edge && edge.material, own, isDrawn: false }); });
+  const setDrawn = (d, on) => { if (d.isDrawn === on) return; d.isDrawn = on;
+    if (d.o.isInstancedMesh) { d.o.visible = !on; return; }
+    d.o.material = on ? paperM : d.mat; d.o.castShadow = on ? false : d.cast;
+    if (d.edge) { d.edge.material = on ? inkM : d.edgeMat; d.edge.visible = on || !d.own; } };
+  const sheet = new THREE.Group(); scene.add(sheet);
+  { const pl = new THREE.Mesh(new THREE.PlaneGeometry(9, 15), new THREE.MeshBasicMaterial({ color: '#0657ff', transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false })); pl.rotation.y = Math.PI / 2; pl.position.y = 1.5; sheet.add(pl);
+    sheet.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-6, -4.5], [9, -4.5], [9, 4.5], [-6, 4.5]].map(([y, z]) => new THREE.Vector3(0, y, z))), new THREE.LineBasicMaterial({ color: '#0657ff' }))); }
+  // where the sheet stands at each stop: before the line, then just past each station, then beyond the end
+  const SCAN = [ST[0] - 6, ST[0] - 6, ST[0] + 4, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 12];
+  let scanShown = 1e9;
   let seen = false, p = 0, shown = -1;
   const t0 = performance.now();
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0 }).observe(el);
@@ -277,6 +337,10 @@ export async function createFactory(app, el) {
       bars.forEach((b, k) => b.classList.toggle('on', k === at - 1));
       if (at > 0) { const it = items[at - 1]; T.n.textContent = `0${at} / 0${items.length}`; T.t.textContent = it.title; T.b.textContent = it.body; }
     }
+    // the sheet: rests on the stop's place, glides with the camera between stops (so each station is drawn as you arrive)
+    const sx = SCAN[i] + (SCAN[i + 1] - SCAN[i]) * e;
+    sheet.position.x = sx; sheet.visible = sx > ST[0] - 5.5 && sx < ST[5] + 8;
+    if (Math.abs(sx - scanShown) > .02) { scanShown = sx; for (const d of drawn) setDrawn(d, d.x > sx); }
     const time = app.reduced ? 0 : (performance.now() - t0) / 1000;
     for (const a of anims) a(time);
     R.render(scene, cam);
