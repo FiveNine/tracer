@@ -58,10 +58,9 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   // what travels: tonne crates, then CRRT coins
   // a tonne of removed carbon: an open white slatted crate heaped with dark granules, a "1 t CO₂" plate on its side;
   // once endorsed it carries a blue strap and a round blue seal
-  const granG = new THREE.IcosahedronGeometry(.07, 0), granM = new THREE.MeshStandardMaterial({ color: '#2a2f3a', roughness: .9, flatShading: true });
+  const granG = new THREE.DodecahedronGeometry(.075, 0), granM = new THREE.MeshStandardMaterial({ color: '#2a2f3a', roughness: .9, flatShading: true });
   const labelTex = (txt, bg = '#ffffff', fg = '#0b1533', w = 256, h = 128, fs = 52) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = `600 ${fs}px Space Grotesk`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 3); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
   const tonneTex = labelTex('1 t CO₂', '#ffffff', '#0b1533', 256, 128, 50);
-  const moundM = new THREE.MeshStandardMaterial({ color: '#2a2f3a' }); moundM.userData.cut = 'drawn';
   const crate = (x, z = 0, sealed = false, y = .98) => {
     const g = new THREE.Group(); g.position.set(x, y - .31, z); scene.add(g);
     part(new THREE.BoxGeometry(.66, .06, .66), '#f3f5fa', 0, .03, 0, g);
@@ -70,9 +69,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     for (const [dx, dz] of [[.3, .3], [-.3, .3], [.3, -.3], [-.3, -.3]]) part(new THREE.BoxGeometry(.07, .58, .07), '#f3f5fa', dx, .3, dz, g, false);
     const o = new THREE.Object3D(), im = new THREE.InstancedMesh(granG, granM, 60); im.castShadow = true;
     for (let i = 0; i < 60; i++) { const r = Math.sqrt(rnd()) * .27, a = rnd() * 6.28; o.position.set(Math.cos(a) * r, .5 + (.27 - r) * .5 + rnd() * .05, Math.sin(a) * r); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.scale.setScalar(.7 + rnd() * .7); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
-    g.add(im); granM.userData.cut = 'built';
-    // on the drawn side the heap is one mound, outlined along its edges like every other drawn part
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(.27, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), moundM); mound.scale.y = .5; mound.position.y = .5; g.add(mound);
+    g.add(im);
     const lab = new THREE.Mesh(new THREE.PlaneGeometry(.42, .21), new THREE.MeshBasicMaterial({ map: tonneTex })); lab.position.set(0, .31, .33); g.add(lab);
     if (sealed) { for (const dz of [.335, -.335]) part(new THREE.BoxGeometry(.09, .6, .012), BLUE, -.12, .31, dz, g, false); part(new THREE.BoxGeometry(.09, .012, .68), BLUE, -.12, .615, 0, g, false);
       const seal = part(new THREE.CylinderGeometry(.13, .13, .03, 28), BLUE, .2, .31, .345, g, false); seal.rotation.x = Math.PI / 2; part(new THREE.TorusGeometry(.08, .012, 8, 24), '#ffffff', .2, .31, .362, g, false); }
@@ -113,7 +110,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     plot(1.7, 1.7, g => {
       for (let r = 0; r < 5; r++) part(rbox(2.4, .07, .2, .03), r % 2 ? '#a9c89a' : '#b9d4a8', 0, .55, -.9 + r * .42, g, false);
       for (let r = 0; r < 2; r++) part(new THREE.BoxGeometry(1.2, .015, .2), '#9aa1ad', -.55, .6, -.48 + r * .84, g, false);   // dust already spread
-      const ho = new THREE.Object3D(), heap = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.09, 0), new THREE.MeshStandardMaterial({ color: '#6b7380', roughness: .9, flatShading: true }), 70); heap.castShadow = true;
+      const ho = new THREE.Object3D(), heap = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.095, 0), new THREE.MeshStandardMaterial({ color: '#6b7380', roughness: .9, flatShading: true }), 70); heap.castShadow = true;
       for (let i = 0; i < 70; i++) { const r = Math.sqrt(rnd()) * .45, a = rnd() * 6.28; ho.position.set(-.85 + Math.cos(a) * r, .58 + (.45 - r) * .7 + rnd() * .05, .75 + Math.sin(a) * r * .8); ho.rotation.set(rnd() * 3, rnd() * 3, 0); ho.updateMatrix(); heap.setMatrixAt(i, ho.matrix); }
       g.add(heap);
       const tr = new THREE.Group(); tr.position.set(.45, .58, -.06); g.add(tr);
@@ -354,12 +351,12 @@ export async function createFactory(app, el) {
     (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch);
     if (o.isInstancedMesh) hulls.push(o);
     else if (!o.children.some(k => k.isLineSegments)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM)); });   // ink, only on the drawn side
-  // coins are drawn many times over (one instanced mesh), so they can't carry edge lines of their own: one set of the coin's
-  // edges is drawn per coin, from the same instance matrices, so the lines move with the coins (drawn side only)
+  // pieces drawn many times over (one instanced mesh) can't carry edge lines of their own: one set of the piece's
+  // edges is drawn per piece, from the same instance matrices, so the lines move with the coins (drawn side only)
   const edgeLinesM = new THREE.ShaderMaterial({ uniforms: { uCut }, transparent: true,
     vertexShader: 'attribute mat4 iM; varying float vWX; void main() { vec4 wp = modelMatrix * iM * vec4(position, 1.0); vWX = wp.x; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: 'uniform float uCut; varying float vWX; void main() { if (vWX < uCut) discard; gl_FragColor = vec4(0.043, 0.082, 0.2, 0.55); }' });
-  for (const o of hulls) { if (o.geometry.type !== 'CylinderGeometry') continue;
+  for (const o of hulls) {   // coins, carbon granules, crushed rock: each piece outlined along its own edges
     const e = new THREE.EdgesGeometry(o.geometry, 32), g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', e.attributes.position); g.setAttribute('iM', o.instanceMatrix); g.instanceCount = o.count;
     const l = new THREE.LineSegments(g, edgeLinesM); l.frustumCulled = false; o.add(l); }
