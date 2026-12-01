@@ -164,40 +164,73 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     for (let i = 0; i < 4; i++) part(new THREE.CylinderGeometry(.22, .22, .06, 28), '#ffffff', 1.0 + (i % 2) * .1, 1.34 + i * .065, .45, g).material = M('#2775ca');
     coinFlow(8.9, 3, [-.2, .2], .42, .45);
   }
-  // 05 · Rabbit: a glass column, like a core sample. Coins leave the belt, arc over and tumble onto a loose pile inside it;
-  // the pile sinks into the island exactly as fast as coins arrive, so its top holds its height while the column runs
-  // on down through the floor into the rock, where the oldest coins are gone for good
-  { const cx = ST[4] + .35, cz = 0, R = .62, TOP = 3.3, FLOOR = .08, DEEP = -1.6;
-    const glass = part(new THREE.CylinderGeometry(R, R, TOP - DEEP, 48, 1, true), '#dfe9ff', cx, (TOP + DEEP) / 2, cz, scene, false,
+  // 05 · Rabbit: a glass column. Coins leave the belt, arc over and drop into it, landing on a loose pile that drains
+  // away through the opaque foot into the island, so it never fills: retired coins are gone for good
+  { const cx = ST[4] + .35, cz = 0, R = .5, TOP = 3.1, FLOOR = .08, BAND = .8, BASE = .2;
+    const glass = part(new THREE.CylinderGeometry(R, R, TOP - BAND, 48, 1, true), '#dfe9ff', cx, (TOP + BAND) / 2, cz, scene, false,
       { transparent: true, opacity: .26, roughness: .1, depthWrite: false, side: THREE.DoubleSide });
     glass.renderOrder = 2; glass.castShadow = false;
+    // an opaque foot: a hollow sleeve, open at the top, pale outside and shaded within; the pile drains away down inside it
+    part(new THREE.CylinderGeometry(R + .03, R + .03, BAND - FLOOR, 48, 1, true), '#e3e8f1', cx, (BAND + FLOOR) / 2, cz);
+    part(new THREE.CylinderGeometry(R + .02, R + .02, BAND - FLOOR, 48, 1, true), '#9aa4b8', cx, (BAND + FLOOR) / 2, cz, scene, false, { side: THREE.BackSide });
+    part(new THREE.CircleGeometry(R + .02, 48), '#5d667a', cx, BASE - .02, cz, scene, false).rotation.x = -Math.PI / 2;   // its dark floor
     part(new THREE.CylinderGeometry(R + .16, R + .22, .22, 48), WHITE, cx, FLOOR + .11, cz);        // the collar where it enters the floor
     part(new THREE.TorusGeometry(R + .01, .035, 8, 48), BLUE, cx, TOP, cz, scene, false).rotation.x = Math.PI / 2;   // its rim
-    part(new THREE.TorusGeometry(R + .01, .025, 8, 48), WHITE, cx, TOP - .5, cz, scene, false).rotation.x = Math.PI / 2;
-    // a loose pile: each coin lands at its own spot and angle; the pile sinks as fast as it grows (about nine coins
-    // make a layer across the tube), so its top holds its height
-    const RATE = 4, ARC = 3, LAND = 2.4, LAYER = .055, SINK = LAYER * RATE / 9, DEEP2 = -.7;
-    const h = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };   // a fixed random number per coin
-    const LIFE = (LAND - DEEP2) / SINK, N = Math.ceil((LIFE + ARC) * RATE) + 4, im = coins(N), ob = new THREE.Object3D();
-    const from = new THREE.Vector3(ST[4] - 2.3, .8, .1), over = new THREE.Vector3(cx, TOP + .55, cz);
+    part(new THREE.TorusGeometry(R + .03, .025, 8, 48), WHITE, cx, BAND, cz, scene, false).rotation.x = Math.PI / 2;
+    // the coins in the tube are real bodies (Rapier, loaded once the page is idle): each drops in off the arc, bounces
+    // and settles on the others; whenever the pile holds more than KEEP, the lowest coin (hidden in the foot) is taken
+    // away, so the pile drains as fast as it fills and its top stays put
+    const RATE = 3, ARC = 2.4, KEEP = 190, CR = .15, TH = .045;
+    const pile = coins(KEEP + 12), arc = coins(Math.ceil(ARC * RATE) + 2), ob = new THREE.Object3D(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (let i = 0; i < KEEP + 12; i++) pile.setMatrixAt(i, Z);
+    const from = new THREE.Vector3(ST[4] - 2.3, .8, .1), over = new THREE.Vector3(cx, TOP + .45, cz);
+    let phys = null;   // { R, world, bodies: [] }
+    const rnd = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+    const drop = (P, j, y, vy) => {   // a new coin body in the tube's mouth
+      const a = rnd(j, 1) * 6.283, r = rnd(j, 2) * .12;
+      const b = P.world.createRigidBody(P.R.RigidBodyDesc.dynamic().setTranslation(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r)
+        .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(j, 3) * .6 - .3, rnd(j, 4) * 6.28, rnd(j, 5) * .6 - .3)))
+        .setLinvel((rnd(j, 6) - .5) * .4, vy, (rnd(j, 7) - .5) * .4).setAngvel({ x: (rnd(j, 8) - .5) * 8, y: (rnd(j, 9) - .5) * 4, z: (rnd(j, 10) - .5) * 8 }).setCcdEnabled(true));
+      P.world.createCollider(P.R.ColliderDesc.cylinder(TH / 2, CR).setFriction(.45).setRestitution(.25).setDensity(8), b);
+      P.bodies.push(b); };
+    const drain = P => { while (P.bodies.length > KEEP) { let lo = 0; for (let i = 1; i < P.bodies.length; i++) if (P.bodies[i].translation().y < P.bodies[lo].translation().y) lo = i;
+        P.world.removeRigidBody(P.bodies[lo]); P.bodies.splice(lo, 1); P.bodies.forEach(b => b.wakeUp()); } };
+    const start = () => import('@runtime/vendor/rapier/rapier.es.js').then(async R => {
+      await R.init();
+      const world = new R.World({ x: 0, y: -9.81, z: 0 }); world.timestep = 1 / 60;
+      const fixed = world.createRigidBody(R.RigidBodyDesc.fixed());
+      world.createCollider(R.ColliderDesc.cylinder(.1, R2 + .2).setTranslation(cx, BASE - .1, cz).setFriction(.6), fixed);   // the floor inside the foot
+      const S = 24; for (let i = 0; i < S; i++) { const a = i / S * Math.PI * 2, hw = Math.PI * (R2 + .06) / S * 1.15;   // the tube's wall, in staves
+        world.createCollider(R.ColliderDesc.cuboid(.06, 2.5, hw).setTranslation(cx + Math.cos(a) * (R2 + .06), BASE + 2.3, cz + Math.sin(a) * (R2 + .06))
+          .setRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a)).setFriction(.2), fixed); }
+      const P = { R, world, bodies: [] };
+      // fill it before it is seen, a little each tick so the page never stalls
+      let k = 0; await new Promise(done => { const tick = () => { for (let n = 0; n < 40; n++) { if (k % 5 === 0 && P.bodies.length < KEEP) drop(P, -1e4 - k, 2.4, -1); world.step(); k++; }
+        k < KEEP * 5 + 240 ? setTimeout(tick, 0) : done(); }; tick(); });
+      phys = P; window.__coins = P; });   // (for QA)
+    (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => start().catch(e => console.warn('coin physics off:', e)));
+    let base = null, last = 0, acc = 0, spawned = -1;
+    const R2 = R - .03;   // the wall's inner face
     anims.push(t => {
-      for (let i = 0; i < N; i++) im.setMatrixAt(i, ob.matrix.makeScale(0, 0, 0));
-      const j0 = Math.floor((t - LIFE) * RATE), j1 = Math.floor((t + ARC) * RATE);
-      for (let j = j0; j <= j1; j++) {
-        const tj = j / RATE, rr = Math.sqrt(h(j, 1)) * (R - .16), ra = h(j, 2) * 6.283;
-        const lx = Math.cos(ra) * rr, lz = Math.sin(ra) * rr, ly = LAND + (h(j, 3) - .5) * .1 - rr * .12;   // a little lower towards the glass
-        const tx = (h(j, 4) - .5) * 1.1, tz = (h(j, 5) - .5) * 1.1, yaw = h(j, 6) * 6.283;            // how it lies
-        if (t < tj) {   // in flight: up off the belt and over, flipping; then tumbling down the tube to its spot
-          const a = 1 - (tj - t) / ARC;
-          if (a < .75) { const u = a / .75; ob.position.lerpVectors(from, over, u); ob.position.y += Math.sin(u * Math.PI) * 1.1; ob.rotation.set(0, 0, u * Math.PI * 2); }
-          else { const u = (a - .75) / .25, e = u * u; ob.position.set(over.x + lx * u, over.y + (ly - over.y) * e, over.z + lz * u); ob.rotation.set(tx * u + (1 - u) * 3 * Math.sin(u * 9 + j), yaw * u, tz * u + (1 - u) * 2 * Math.cos(u * 7 + j)); }
-        } else {        // landed: lying where it fell, sinking with the pile
-          ob.position.set(cx + lx, ly - (t - tj) * SINK, cz + lz); ob.rotation.set(tx, yaw, tz);
-          if (ob.position.y < DEEP2) continue;
-        }
-        ob.scale.setScalar(1); ob.updateMatrix(); im.setMatrixAt(((j % N) + N) % N, ob.matrix);
+      if (base === null) base = t;
+      const T = t - base, dt = Math.min(.1, Math.max(0, T - last)); last = T;
+      if (phys) {
+        // a coin leaves the arc for the tube each 1/RATE s (no backlog after a hidden tab)
+        const due = Math.floor(T * RATE); if (due - spawned > 2) spawned = due - 2;
+        while (spawned < due) { spawned++; drop(phys, spawned, over.y - .25, -2.2); drain(phys); }
+        acc += dt; let n = 0; while (acc >= 1 / 60 && n < 4) { phys.world.step(); acc -= 1 / 60; n++; } if (n === 4) acc = 0;
+        phys.bodies.forEach((b, i) => { const p = b.translation(), r = b.rotation(); ob.position.set(p.x, p.y, p.z); ob.quaternion.set(r.x, r.y, r.z, r.w); ob.scale.setScalar(1); ob.updateMatrix(); pile.setMatrixAt(i, ob.matrix); });
+        for (let i = phys.bodies.length; i < KEEP + 12; i++) pile.setMatrixAt(i, Z);
+        pile.instanceMatrix.needsUpdate = true;
       }
-      im.instanceMatrix.needsUpdate = true; });
+      // on the way: up off the belt and over in an arc, flipping once, into the mouth of the tube
+      for (let k = 0; k < arc.count; k++) {
+        const j = Math.floor(T * RATE) + 1 + k, a = 1 - (j / RATE - T) / ARC;
+        if (a < 0 || a > 1) { arc.setMatrixAt(k, Z); continue; }
+        ob.position.lerpVectors(from, over, a); ob.position.y += Math.sin(a * Math.PI) * 1.1; ob.rotation.set(0, 0, a * Math.PI * 2); ob.scale.setScalar(1);
+        ob.updateMatrix(); arc.setMatrixAt(k, ob.matrix);
+      }
+      arc.instanceMatrix.needsUpdate = true; });
     // the certificate, out in front, with its blue seal
     const cert = new THREE.Group(); cert.position.set(ST[4] + 1.4, .42, 2.1); cert.rotation.set(0, -.5, 0); scene.add(cert);
     part(rbox(1.1, .03, .8, .02), '#ffffff', 0, 0, 0, cert);
