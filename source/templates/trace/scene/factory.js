@@ -350,18 +350,19 @@ export async function createFactory(app, el) {
     else if (!o.children.some(k => k.isLineSegments)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM)); });   // ink, only on the drawn side
   // shapes drawn many times over (coins, carbon granules, rocks) can't take edge lines: on the drawn side they get an ink
   // outline from a slightly larger back-faced copy that shares their instance matrices (so it moves with them)
-  const hullM = new THREE.MeshBasicMaterial({ color: '#0b1533', side: THREE.BackSide });
-  hullM.onBeforeCompile = sh => { sh.uniforms.uCut = uCut;
-    sh.vertexShader = 'varying float vWX;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  const hullFor = shell => { const hullM = new THREE.MeshBasicMaterial({ color: '#0b1533', side: THREE.BackSide }); hullM.userData.shell = { value: shell }; hullM.customProgramCacheKey = () => 'hull' + shell;
+  hullM.onBeforeCompile = sh => { sh.uniforms.uCut = uCut; sh.uniforms.uShell = hullM.userData.shell;
+    sh.vertexShader = 'uniform float uShell; varying float vWX;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n      transformed += normalize(position + 1e-5) * uShell;   // a thin, even shell: the same offset everywhere, no seams').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 cutP = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         cutP = instanceMatrix * cutP;
       #endif
       vWX = (modelMatrix * cutP).x;`);
     sh.fragmentShader = 'uniform float uCut; varying float vWX;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vWX < uCut) discard;'); };
-  for (const o of hulls) { const g = o.geometry.clone(); g.computeBoundingBox(); const sz = g.boundingBox.getSize(new THREE.Vector3()), t = .022;
-    g.scale(1 + t * 2 / sz.x, 1 + t * 2 / Math.max(sz.y, .01), 1 + t * 2 / sz.z);
-    const h = new THREE.InstancedMesh(g, hullM, o.count); h.instanceMatrix = o.instanceMatrix; h.frustumCulled = false; h.castShadow = false; o.add(h); }
+    return hullM; };
+  const hullCoin = hullFor(.013), hullGrain = hullFor(.006);
+  for (const o of hulls) {
+    const h = new THREE.InstancedMesh(o.geometry, o.geometry.type === 'CylinderGeometry' ? hullCoin : hullGrain, o.count); h.instanceMatrix = o.instanceMatrix; h.frustumCulled = false; h.castShadow = false; o.add(h); }
   // where the cut stands at each stop: station 01 built from the start, each next station drawn in as the camera moves to it
   const CUT = [ST[0] + 4.2, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 16];
   let cutShown = NaN;
