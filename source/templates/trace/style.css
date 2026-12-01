@@ -427,7 +427,7 @@ html:has(.top.is-hidden) .announce { transform: translateY(-100%); }
 /* factory: the Carrot machine, pinned while the camera walks the line (scene/factory.js) */
 .sec.k-factory { padding: 0; height: 600vh; display: block; min-height: 0; background: #f6f8fc; }
 .k-factory .sec-in { max-width: none; height: 100%; }
-.fx { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #f6f8fc; color: var(--ink); --tx: var(--ink); --tx2: var(--ink2); }
+.fx { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: linear-gradient(#f8fbff, #eef4ff 55%, #fbf1e7); color: var(--ink); --tx: var(--ink); --tx2: var(--ink2); }
 .fx-stage, .fx-signs { position: absolute; inset: 0; }
 .fx-stage canvas { display: block; width: 100%; height: 100%; }
 .fx-signs { pointer-events: none; }

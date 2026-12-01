@@ -239,8 +239,9 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   }
 
   // ---- light ----
-  scene.add(new THREE.HemisphereLight('#ffffff', '#aeb8cf', .75));
-  const sun = new THREE.DirectionalLight('#fffaf2', 1.45); sun.position.set(-14, 26, 18); sun.castShadow = true;
+  // warm late-afternoon light, but high and from the front left, so shadows stay short and sit under things
+  scene.add(new THREE.HemisphereLight('#e4ecff', '#c9b9a3', .72));
+  const sun = new THREE.DirectionalLight('#ffe8c8', 1.55); sun.position.set(-9, 30, 16); sun.castShadow = true;
   sun.shadow.mapSize.set(o.shadow, o.shadow); sun.shadow.radius = 5; sun.shadow.bias = -.0004;
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 30, bottom: -30, near: 1, far: 90 }); sun.target.position.set(2, 0, 0); scene.add(sun, sun.target);
   return { scene, ST };
@@ -253,13 +254,16 @@ export async function createFactory(app, el) {
   const T = { n: el.querySelector('[data-fx-n]'), t: el.querySelector('[data-fx-t]'), b: el.querySelector('[data-fx-b]') };
   const bars = [...el.querySelectorAll('.fx-steps li')];
   let R;
-  try { R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { el.classList.add('fx-nogl'); return null; }
+  try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { el.classList.add('fx-nogl'); return null; }
   R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-  R.setClearColor('#f6f8fc', 1);
+  R.setClearColor('#000000', 0);   // the sky is the section's own gradient (style.css .fx)
   stage.appendChild(R.domElement);
   await document.fonts.ready;   // the signs painted on the parts use the site's fonts
   const anims = [];
   const { scene, ST } = await buildScene({ model: el.dataset.model, shadow: app.quality === 'low' ? 1024 : 2048 }, anims);
+  // the finished world is a soft cool grey, never page-white, so it stands off the white page (the drawing stays paper)
+  scene.traverse(o => { if (!o.isMesh || o.userData.keep) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+    if (m && m.color && !m.map && m.isMeshStandardMaterial && m.color.r > .88 && m.color.g > .88 && m.color.b > .88) m.color.set('#d6dce6'); }); });
 
   // ---- the camera: one fixed isometric direction; each stop is a framing (which part of the world fills which part
   // of the stage); scrolling eases from one framing to the next, pausing on each ----
