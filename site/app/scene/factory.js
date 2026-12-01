@@ -164,8 +164,8 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     for (let i = 0; i < 4; i++) part(new THREE.CylinderGeometry(.22, .22, .06, 28), '#ffffff', 1.0 + (i % 2) * .1, 1.34 + i * .065, .45, g).material = M('#2775ca');
     coinFlow(8.9, 3, [-.2, .2], .42, .45);
   }
-  // 05 · Rabbit: a glass column, like a core sample. Coins leave the belt, arc over and land on four stacks inside it;
-  // the stacks sink into the island exactly as fast as coins arrive, so the top holds its height while the column runs
+  // 05 · Rabbit: a glass column, like a core sample. Coins leave the belt, arc over and tumble onto a loose pile inside it;
+  // the pile sinks into the island exactly as fast as coins arrive, so its top holds its height while the column runs
   // on down through the floor into the rock, where the oldest coins are gone for good
   { const cx = ST[4] + .35, cz = 0, R = .62, TOP = 3.3, FLOOR = .08, DEEP = -1.6;
     const glass = part(new THREE.CylinderGeometry(R, R, TOP - DEEP, 48, 1, true), '#dfe9ff', cx, (TOP + DEEP) / 2, cz, scene, false,
@@ -174,22 +174,26 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     part(new THREE.CylinderGeometry(R + .16, R + .22, .22, 48), WHITE, cx, FLOOR + .11, cz);        // the collar where it enters the floor
     part(new THREE.TorusGeometry(R + .01, .035, 8, 48), BLUE, cx, TOP, cz, scene, false).rotation.x = Math.PI / 2;   // its rim
     part(new THREE.TorusGeometry(R + .01, .025, 8, 48), WHITE, cx, TOP - .5, cz, scene, false).rotation.x = Math.PI / 2;
-    const RATE = 4, ARC = 3, PITCH = .048, LAND = 2.55, SINK = PITCH * RATE / 4;              // coins a second, flight time, stack pitch, stack top, sink speed
-    const STK = [0, 1, 2, 3].map(k => [Math.cos(k * Math.PI / 2 + .4) * .24, Math.sin(k * Math.PI / 2 + .4) * .24]);
-    const LIFE = (LAND - DEEP) / SINK, N = Math.ceil((LIFE + ARC) * RATE) + 4, im = coins(N), ob = new THREE.Object3D();
+    // a loose pile: each coin lands at its own spot and angle; the pile sinks as fast as it grows (about nine coins
+    // make a layer across the tube), so its top holds its height
+    const RATE = 4, ARC = 3, LAND = 2.4, LAYER = .055, SINK = LAYER * RATE / 9, DEEP2 = -.7;
+    const h = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };   // a fixed random number per coin
+    const LIFE = (LAND - DEEP2) / SINK, N = Math.ceil((LIFE + ARC) * RATE) + 4, im = coins(N), ob = new THREE.Object3D();
     const from = new THREE.Vector3(ST[4] - 2.3, .8, .1), over = new THREE.Vector3(cx, TOP + .55, cz);
     anims.push(t => {
       for (let i = 0; i < N; i++) im.setMatrixAt(i, ob.matrix.makeScale(0, 0, 0));
       const j0 = Math.floor((t - LIFE) * RATE), j1 = Math.floor((t + ARC) * RATE);
       for (let j = j0; j <= j1; j++) {
-        const tj = j / RATE, [sx, sz] = STK[((j % 4) + 4) % 4];
-        if (t < tj) {   // in flight: up off the belt, over in an arc, turning a full flip, then straight down the tube
+        const tj = j / RATE, rr = Math.sqrt(h(j, 1)) * (R - .16), ra = h(j, 2) * 6.283;
+        const lx = Math.cos(ra) * rr, lz = Math.sin(ra) * rr, ly = LAND + (h(j, 3) - .5) * .1 - rr * .12;   // a little lower towards the glass
+        const tx = (h(j, 4) - .5) * 1.1, tz = (h(j, 5) - .5) * 1.1, yaw = h(j, 6) * 6.283;            // how it lies
+        if (t < tj) {   // in flight: up off the belt and over, flipping; then tumbling down the tube to its spot
           const a = 1 - (tj - t) / ARC;
-          if (a < .8) { const u = a / .8; ob.position.lerpVectors(from, over, u); ob.position.y += Math.sin(u * Math.PI) * 1.1; ob.rotation.set(0, 0, u * Math.PI * 2); }
-          else { const u = (a - .8) / .2, e = u * u; ob.position.set(over.x + sx * u, over.y + (LAND - over.y) * e, over.z + sz * u); ob.rotation.set(0, 0, 0); }
-        } else {        // landed: sinking with its stack
-          ob.position.set(cx + sx, LAND - (t - tj) * SINK, cz + sz); ob.rotation.set(0, (j * 1.3) % 6.28, 0);
-          if (ob.position.y < DEEP) continue;
+          if (a < .75) { const u = a / .75; ob.position.lerpVectors(from, over, u); ob.position.y += Math.sin(u * Math.PI) * 1.1; ob.rotation.set(0, 0, u * Math.PI * 2); }
+          else { const u = (a - .75) / .25, e = u * u; ob.position.set(over.x + lx * u, over.y + (ly - over.y) * e, over.z + lz * u); ob.rotation.set(tx * u + (1 - u) * 3 * Math.sin(u * 9 + j), yaw * u, tz * u + (1 - u) * 2 * Math.cos(u * 7 + j)); }
+        } else {        // landed: lying where it fell, sinking with the pile
+          ob.position.set(cx + lx, ly - (t - tj) * SINK, cz + lz); ob.rotation.set(tx, yaw, tz);
+          if (ob.position.y < DEEP2) continue;
         }
         ob.scale.setScalar(1); ob.updateMatrix(); im.setMatrixAt(((j % N) + N) % N, ob.matrix);
       }
