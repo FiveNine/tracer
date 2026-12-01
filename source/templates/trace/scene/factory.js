@@ -203,7 +203,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   }
   
 
-  // ---- the world: every station on its own floating island, with trees and people, and a busy sky ----
+  // ---- the world: every station on its own floating island, with trees, and a busy sky ----
   { const SM = {}, sm = c => SM[c] ||= new THREE.MeshStandardMaterial({ color: c, roughness: .85, flatShading: true });
     const mesh = (geo, c, x, y, z, par = scene) => { const m = new THREE.Mesh(geo, typeof c === 'string' ? sm(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
     const keep = o => { o.traverse(k => { k.userData.keep = true; }); return o; };   // not part of the drawing (clouds, sky)
@@ -215,16 +215,14 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
       const rk = mesh(cone, rockM, x, -.2 - cone.parameters.height / 2, 0); rk.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
       for (let k = 0; k < 3; k++) mesh(new THREE.IcosahedronGeometry(.25 + rnd() * .35, 0), rockM, x + (rnd() - .5) * w, -3.5 - rnd() * 2.5, (rnd() - .5) * d); });
     const tree = (x, z, y, s) => { mesh(new THREE.CylinderGeometry(.05 * s, .07 * s, .4 * s, 6), '#9b7b5b', x, y + .2 * s, z); if (rnd() < .5) mesh(new THREE.ConeGeometry(.32 * s, .95 * s, 7), '#5f9470', x, y + .8 * s, z); else mesh(new THREE.IcosahedronGeometry(.38 * s, 0), '#6aa37a', x, y + .72 * s, z); };
-    const PC = ['#0657ff', '#f2a65a', '#e8eef9', '#2f9a6a', '#d9534f', '#0b1533'];
-    // people stand at their work (still: small figures on a loop read as robotic)
-    const person = (x, z, y, ry) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); mesh(new THREE.CapsuleGeometry(.09, .22, 4, 8), PC[Math.floor(rnd() * PC.length)], 0, .24, 0, g); mesh(new THREE.SphereGeometry(.08, 10, 8), '#f1c9a5', 0, .5, 0, g); };
-    ST.forEach((x, i) => { const w = i ? 2.9 : 3.8, d = i ? 2.7 : 3.6;
+        ST.forEach((x, i) => { const w = i ? 2.9 : 3.8, d = i ? 2.7 : 3.6;
       for (let k = 0; k < (i ? 7 : 4); k++) tree(x - w + .3 + rnd() * (w * 2 - .6), -d + .25 + rnd() * .5, .12, .8 + rnd() * .5);
       for (let k = 0; k < 3; k++) tree(x + w - .3 - rnd() * .3, -d + 1 + rnd() * 2.2, .12, .6 + rnd() * .4);
-      for (let k = 0; k < 4; k++) person(x - w + .6 + rnd() * (w * 2 - 1.2), 1.4 + rnd() * 1.1, .3, rnd() * 6.28); });
+    });
     // drones ferry crates and coins between islands, bobbing gently
-    const drone = (x0, x1, y, z, cargo, ph) => { const g = new THREE.Group(); scene.add(g); mesh(new THREE.BoxGeometry(.45, .1, .45), '#ffffff', 0, 0, 0, g);
-      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { mesh(new THREE.BoxGeometry(.3, .03, .03), '#c9d1e2', a * .25, .02, b * .25, g).rotation.y = Math.PI / 4; mesh(new THREE.CylinderGeometry(.16, .16, .01, 16), '#bcd2ff', a * .38, .07, b * .38, g); }
+    // dark ink body, blue rotors: they read against the white sky
+    const drone = (x0, x1, y, z, cargo, ph) => { const g = new THREE.Group(); scene.add(g); mesh(new THREE.BoxGeometry(.5, .14, .5), '#1b2740', 0, 0, 0, g); mesh(new THREE.SphereGeometry(.06, 10, 8), BLUE, 0, .1, 0, g);
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { mesh(new THREE.BoxGeometry(.34, .04, .04), '#1b2740', a * .25, .02, b * .25, g).rotation.y = Math.PI / 4; mesh(new THREE.CylinderGeometry(.04, .04, .08, 8), '#1b2740', a * .4, .06, b * .4, g); mesh(new THREE.CylinderGeometry(.2, .2, .012, 20), BLUE, a * .4, .11, b * .4, g); }
       mesh(new THREE.CylinderGeometry(.006, .006, .5, 4), '#0b1533', 0, -.3, 0, g);
       if (cargo === 'coin') mesh(new THREE.CylinderGeometry(.2, .2, .06, 24), BLUE, 0, -.6, 0, g).rotation.x = Math.PI / 2; else mesh(new THREE.BoxGeometry(.4, .4, .4), '#ffffff', 0, -.72, 0, g);
       anims.push(t => { const u = (Math.sin(t * .18 + ph) + 1) / 2; g.position.set(x0 + (x1 - x0) * u, y + Math.sin(t * 1.3 + ph) * .08, z); g.rotation.y = Math.sin(t * .18 + ph) * .15; }); };
@@ -300,7 +298,7 @@ export async function createFactory(app, el) {
   const uCut = { value: 1e4 }, cutPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
   const inkM = new THREE.LineBasicMaterial({ color: '#0b1533', transparent: true, opacity: .5, clippingPlanes: [cutPlane] });
   const patched = new Set();
-  const patch = m => { if (!m || patched.has(m)) return; patched.add(m);
+  const patch = (m, rim) => { if (!m || patched.has(m)) return; patched.add(m); if (rim) { m.defines = Object.assign({}, m.defines, { CUT_RIM: '' }); m.customProgramCacheKey = () => 'cutrim'; }
     m.onBeforeCompile = sh => { sh.uniforms.uCut = uCut;
       sh.vertexShader = 'varying float vWX;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
         vec4 cutP = vec4(transformed, 1.0);
@@ -310,13 +308,19 @@ export async function createFactory(app, el) {
         vWX = (modelMatrix * cutP).x;`);
       sh.fragmentShader = 'uniform float uCut; varying float vWX;\n' + sh.fragmentShader.replace(/}\s*$/, `
         float seam = 1.0 - smoothstep(0.0, 0.05, abs(vWX - uCut));
-        if (vWX > uCut) gl_FragColor = vec4(0.965, 0.973, 0.988, 1.0);   // paper
+        if (vWX > uCut) {   // paper; shapes without ink edges (coins, granules) get an ink rim from their own shading
+          gl_FragColor = vec4(0.965, 0.973, 0.988, 1.0);
+          #ifdef CUT_RIM
+            float rim = 1.0 - abs(normal.z);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.043, 0.082, 0.2), smoothstep(0.35, 0.75, rim) * 0.85);
+          #endif
+        }
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.024, 0.341, 1.0), seam);
       }`); };
     m.needsUpdate = true; };
   scene.traverse(o => { if (o.isMesh && o.userData.keep) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });   // the sky stays out of it
   scene.traverse(o => { if (!o.isMesh || o.userData.keep || !o.visible) return;
-    (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch);
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => patch(m, o.isInstancedMesh));
     if (!o.isInstancedMesh && !o.children.some(k => k.isLineSegments)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM)); });   // ink, only on the drawn side
   // where the cut stands at each stop: station 01 built from the start, each next station drawn in as the camera moves to it
   const CUT = [ST[0] + 4.2, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 16];
