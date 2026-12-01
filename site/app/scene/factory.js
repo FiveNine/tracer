@@ -194,7 +194,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     part(new THREE.CylinderGeometry(.75, 1.05, 4.6, 6), WHITE, 0, 2.6, 0, g);
     part(new THREE.CylinderGeometry(1.35, 1.35, .9, 6), WHITE, 0, 5.35, 0, g);
     part(new THREE.CylinderGeometry(1.42, 1.42, .14, 6), BLUE, 0, 5.85, 0, g);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; part(rbox(.05, .5, .8, .02), '#bcd2ff', Math.cos(a) * 1.3, 5.35, Math.sin(a) * 1.3, g, false).rotation.y = -a; }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6, R = 1.35 * Math.cos(Math.PI / 6) + .01; part(rbox(.05, .5, .8, .02), '#bcd2ff', Math.sin(a) * R, 5.35, Math.cos(a) * R, g, false).rotation.y = a - Math.PI / 2; }   // one centred on each face (faces sit between the hexagon's corners)
     part(new THREE.CylinderGeometry(.04, .04, 1.6, 8), WHITE, 0, 6.7, 0, g); part(new THREE.SphereGeometry(.12, 12, 10), BLUE, 0, 7.55, 0, g, false);
     // TRCR coins stacked at its foot
     for (let i = 0; i < 5; i++) part(new THREE.CylinderGeometry(.3, .3, .08, 32), BLUE, 1.5, .34 + i * .085, 1.2, g);
