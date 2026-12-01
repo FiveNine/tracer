@@ -294,27 +294,33 @@ export async function createFactory(app, el) {
   const ANCH = ST.map((x, i) => new THREE.Vector3(x, HT[i] + .1, i === 5 ? -.5 : 0));
   const signs = items.map((it, i) => { const d = document.createElement('div'); d.className = 'fx-sign'; d.innerHTML = `<i>0${i + 1}</i><b></b>`; d.querySelector('b').textContent = it.sign || it.title; signsBox.appendChild(d); return d; });
 
-  // ---- the line is drawn into being: until a station is built it is an ink drawing on paper ----
-  const inkM = new THREE.LineBasicMaterial({ color: '#0b1533', transparent: true, opacity: .55 }), paperM = new THREE.MeshBasicMaterial({ color: '#f6f8fc', transparent: true, opacity: .9 });
-  const drawn = [];
-  scene.updateMatrixWorld(true);
+  // ---- the line is drawn into being: a clean straight wipe moves side to side with the scroll. Every surface right of it is
+  // still paper with ink lines (a line drawing); left of it, the finished world; a thin blue seam marks the cut ----
+  R.localClippingEnabled = true;
+  const uCut = { value: 1e4 }, cutPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+  const inkM = new THREE.LineBasicMaterial({ color: '#0b1533', transparent: true, opacity: .5, clippingPlanes: [cutPlane] });
+  const patched = new Set();
+  const patch = m => { if (!m || patched.has(m)) return; patched.add(m);
+    m.onBeforeCompile = sh => { sh.uniforms.uCut = uCut;
+      sh.vertexShader = 'varying float vWX;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 cutP = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          cutP = instanceMatrix * cutP;
+        #endif
+        vWX = (modelMatrix * cutP).x;`);
+      sh.fragmentShader = 'uniform float uCut; varying float vWX;\n' + sh.fragmentShader.replace(/}\s*$/, `
+        float seam = 1.0 - smoothstep(0.0, 0.05, abs(vWX - uCut));
+        if (vWX > uCut) gl_FragColor = vec4(0.965, 0.973, 0.988, 1.0);   // paper
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.024, 0.341, 1.0), seam);
+      }`); };
+    m.needsUpdate = true; };
+  scene.traverse(o => { if (o.isMesh && o.userData.keep) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });   // the sky stays out of it
   scene.traverse(o => { if (!o.isMesh || o.userData.keep || !o.visible) return;
-    const c = new THREE.Vector3(); if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m); c.add(v.setFromMatrixPosition(m)); } c.divideScalar(Math.max(1, o.count)).applyMatrix4(o.matrixWorld); } else o.getWorldPosition(c);
-    let edge = o.children.find(k => k.isLineSegments);
-    const own = !edge; if (own && !o.isInstancedMesh) { edge = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM); edge.visible = false; o.add(edge); }
-    const st = ST.reduce((b, x, k) => Math.abs(x - c.x) < Math.abs(ST[b] - c.x) ? k : b, 0);
-    drawn.push({ o, x: c.x, y: c.y, st, mat: o.material, cast: o.castShadow, edge, edgeMat: edge && edge.material, own, isDrawn: false }); });
-  const setDrawn = (d, on) => { if (d.isDrawn === on) return; d.isDrawn = on;
-    if (d.o.isInstancedMesh) { d.o.visible = !on; return; }
-    d.o.material = on ? paperM : d.mat; d.o.castShadow = on ? false : d.cast;
-    if (d.edge) { d.edge.material = on ? inkM : d.edgeMat; d.edge.visible = on || !d.own; } };
-  // each island builds from the bottom up as the camera heads to it: a thin ring of light rises round it; below the ring
-  // the finished world, above it still the drawing (station 01 is built from the start)
-  const rings = ST.map((x, i) => { const w = (i ? 5.8 : 7.6) / 2 + .35, d = (i ? 5.4 : 7.2) / 2 + .35;
-    const r = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, b]) => new THREE.Vector3(a, 0, b))), new THREE.LineBasicMaterial({ color: '#0657ff', transparent: true }));
-    r.position.x = x; r.visible = false; scene.add(r);
-    return r; });
-  const LOW = -6.5, HIGH = 9.5, levels = ST.map((_, i) => i ? LOW : HIGH), shownLv = ST.map(() => NaN);
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch);
+    if (!o.isInstancedMesh && !o.children.some(k => k.isLineSegments)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 32), inkM)); });   // ink, only on the drawn side
+  // where the cut stands at each stop: station 01 built from the start, each next station drawn in as the camera moves to it
+  const CUT = [ST[0] + 4.2, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 16];
+  let cutShown = NaN;
   let seen = false, p = 0, shown = -1;
   const t0 = performance.now();
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0 }).observe(el);
@@ -338,12 +344,9 @@ export async function createFactory(app, el) {
       bars.forEach((b, k) => b.classList.toggle('on', k === at - 1));
       if (at > 0) { const it = items[at - 1]; T.n.textContent = `0${at} / 0${items.length}`; T.t.textContent = it.title; T.b.textContent = it.body; }
     }
-    // the build: station k rises from halfway along the camera's glide to it, finishing as the camera settles there
-    for (let k = 1; k < ST.length; k++) { const q = Math.min(1, Math.max(0, (p - (k - 1) - .4) / .55)), u = q * q * (3 - 2 * q);
-      levels[k] = LOW + (HIGH - LOW) * u; }
-    for (let k = 0; k < ST.length; k++) { const L = levels[k]; if (Math.abs(L - shownLv[k]) < .01) continue; shownLv[k] = L;
-      rings[k].position.y = L; rings[k].visible = L > LOW + .3 && L < HIGH - .3; rings[k].material.opacity = Math.min(1, (HIGH - L) / 3, (L - LOW) / 2);
-      for (const d of drawn) if (d.st === k) setDrawn(d, d.y > L); }
+    // the cut glides with the camera between stops
+    const cx = CUT[i] + (CUT[i + 1] - CUT[i]) * e;
+    if (cx !== cutShown) { cutShown = cx; uCut.value = cx; cutPlane.constant = -cx; }
     const time = app.reduced ? 0 : (performance.now() - t0) / 1000;
     for (const a of anims) a(time);
     R.render(scene, cam);
