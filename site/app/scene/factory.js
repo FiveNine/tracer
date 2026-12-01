@@ -164,25 +164,36 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     for (let i = 0; i < 4; i++) part(new THREE.CylinderGeometry(.22, .22, .06, 28), '#ffffff', 1.0 + (i % 2) * .1, 1.34 + i * .065, .45, g).material = M('#2775ca');
     coinFlow(8.9, 3, [-.2, .2], .42, .45);
   }
-  // 05 · Rabbit: a hutch-shaped vault (the protocol's retirement container, not the mascot). Coins drop through the slot
-  // in its roof and never come out; the door carries the blue seal; a certificate slides out in front
-  { const g = group(ST[4] + .1, .1, 0);
-    part(rbox(2.3, 1.7, 1.9, .1), WHITE, 0, 1.15, 0, g);                                   // the body
-    for (const s of [-1, 1]) { const r = part(rbox(2.5, .12, 1.25, .04), WHITE, 0, 2.38, s * .52, g); r.rotation.x = s * .62; }   // the pitched roof
-    part(rbox(2.5, .08, .1, .03), BLUE, 0, 2.72, 0, g, false);                             // ridge
-    part(rbox(.7, .05, .14, .03), INK, 0, 2.77, 0, g, false);                              // the coin slot
-    part(rbox(.08, 1.3, 1.3, .06), '#eef1f8', 1.17, 1.05, 0, g);                          // the door, facing the line's end
-    for (let i = 0; i < 4; i++) part(new THREE.BoxGeometry(.02, 1.1, .03), '#c9d1e2', 1.22, 1.05, -.42 + i * .28, g, false);   // its bars
-    const seal = part(new THREE.CylinderGeometry(.3, .3, .05, 32), BLUE, 1.24, 1.15, 0, g, false); seal.rotation.z = Math.PI / 2;
-    part(new THREE.TorusGeometry(.18, .025, 8, 28), WHITE, 1.27, 1.15, 0, g, false).rotation.y = Math.PI / 2;
-    part(new THREE.CylinderGeometry(.06, .06, .5, 12), '#c9d1e2', 1.3, .75, .5, g, false).rotation.x = Math.PI / 2;   // the latch
-    for (const z of [-.95, .95]) for (const x of [-1, 1]) part(rbox(.16, .3, .16, .04), WHITE, x * .95, .2, z * .8, g);   // little feet
-    // a stack of retired coins seen through the bars
-    { const st = []; for (let k = 0; k < 7; k++) st.push([ST[4] + 1.02, .55 + k * .048, .1 + .1]); placed(st); }
-    { const n = 14, im = coins(n), ob = new THREE.Object3D();
-
-      // coins leave the belt one by one, turn on edge and drop into the slot on the rabbit's back
-      anims.push(t => { for (let i = 0; i < n; i++) { const u = (i / n + t * .14) % 1, h = Math.sin(u * Math.PI); ob.position.set(ST[4] - 2.4 + u * 2.5, .8 + h * 1.6 + u * 2.1, .1); ob.rotation.set(0, 0, Math.min(1, u * 1.6) * Math.PI / 2); ob.scale.setScalar(u > .92 ? (1 - u) * 12.5 : 1); ob.updateMatrix(); im.setMatrixAt(i, ob.matrix); } im.instanceMatrix.needsUpdate = true; }); }
+  // 05 · Rabbit: a glass column, like a core sample. Coins leave the belt, arc over and land on four stacks inside it;
+  // the stacks sink into the island exactly as fast as coins arrive, so the top holds its height while the column runs
+  // on down through the floor into the rock, where the oldest coins are gone for good
+  { const cx = ST[4] + .35, cz = 0, R = .62, TOP = 3.3, FLOOR = .08, DEEP = -1.6;
+    const glass = part(new THREE.CylinderGeometry(R, R, TOP - DEEP, 48, 1, true), '#dfe9ff', cx, (TOP + DEEP) / 2, cz, scene, false,
+      { transparent: true, opacity: .26, roughness: .1, depthWrite: false, side: THREE.DoubleSide });
+    glass.renderOrder = 2; glass.castShadow = false;
+    part(new THREE.CylinderGeometry(R + .16, R + .22, .22, 48), WHITE, cx, FLOOR + .11, cz);        // the collar where it enters the floor
+    part(new THREE.TorusGeometry(R + .01, .035, 8, 48), BLUE, cx, TOP, cz, scene, false).rotation.x = Math.PI / 2;   // its rim
+    part(new THREE.TorusGeometry(R + .01, .025, 8, 48), WHITE, cx, TOP - .5, cz, scene, false).rotation.x = Math.PI / 2;
+    const RATE = 4, ARC = 3, PITCH = .048, LAND = 2.55, SINK = PITCH * RATE / 4;              // coins a second, flight time, stack pitch, stack top, sink speed
+    const STK = [0, 1, 2, 3].map(k => [Math.cos(k * Math.PI / 2 + .4) * .24, Math.sin(k * Math.PI / 2 + .4) * .24]);
+    const LIFE = (LAND - DEEP) / SINK, N = Math.ceil((LIFE + ARC) * RATE) + 4, im = coins(N), ob = new THREE.Object3D();
+    const from = new THREE.Vector3(ST[4] - 2.3, .8, .1), over = new THREE.Vector3(cx, TOP + .55, cz);
+    anims.push(t => {
+      for (let i = 0; i < N; i++) im.setMatrixAt(i, ob.matrix.makeScale(0, 0, 0));
+      const j0 = Math.floor((t - LIFE) * RATE), j1 = Math.floor((t + ARC) * RATE);
+      for (let j = j0; j <= j1; j++) {
+        const tj = j / RATE, [sx, sz] = STK[((j % 4) + 4) % 4];
+        if (t < tj) {   // in flight: up off the belt, over in an arc, turning a full flip, then straight down the tube
+          const a = 1 - (tj - t) / ARC;
+          if (a < .8) { const u = a / .8; ob.position.lerpVectors(from, over, u); ob.position.y += Math.sin(u * Math.PI) * 1.1; ob.rotation.set(0, 0, u * Math.PI * 2); }
+          else { const u = (a - .8) / .2, e = u * u; ob.position.set(over.x + sx * u, over.y + (LAND - over.y) * e, over.z + sz * u); ob.rotation.set(0, 0, 0); }
+        } else {        // landed: sinking with its stack
+          ob.position.set(cx + sx, LAND - (t - tj) * SINK, cz + sz); ob.rotation.set(0, (j * 1.3) % 6.28, 0);
+          if (ob.position.y < DEEP) continue;
+        }
+        ob.scale.setScalar(1); ob.updateMatrix(); im.setMatrixAt(((j % N) + N) % N, ob.matrix);
+      }
+      im.instanceMatrix.needsUpdate = true; });
     // the certificate, out in front, with its blue seal
     const cert = new THREE.Group(); cert.position.set(ST[4] + 1.4, .42, 2.1); cert.rotation.set(0, -.5, 0); scene.add(cert);
     part(rbox(1.1, .03, .8, .02), '#ffffff', 0, 0, 0, cert);
@@ -296,7 +307,7 @@ export async function createFactory(app, el) {
   cam.position.copy(LOOK).addScaledVector(DIR, 60); cam.lookAt(LOOK); cam.updateMatrixWorld();
   const inv = cam.matrixWorldInverse.clone();
   const box = (x0, x1, z0, z1, y1) => { const p = []; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [0, y1]) p.push(new THREE.Vector3(x, y, z)); return p; };
-  const HT = [3, 4.6, 4.2, 3.6, 3.4, 8.4];   // how tall each station is (for its framing and its sign)
+  const HT = [3, 4.6, 4.2, 3.6, 4.3, 8.4];   // how tall each station is (for its framing and its sign)
   const SETS = [box(ST[0] - 3.9, ST[5] + 3.2, -3.6, 3.6, 2).concat([new THREE.Vector3(ST[5], 8.8, -.5), new THREE.Vector3(ST[0], -5, 0), new THREE.Vector3(ST[3], -6, 0)]),
     ...ST.map((x, i) => box(x - (i ? 3 : 3.9), x + 3, -3, 3, HT[i] + .5))];
   const STOPS = [1, 2, 3, 4, 5, 6, 0];   // opens close on station 01 (already built), each station in turn, then out to the whole line
