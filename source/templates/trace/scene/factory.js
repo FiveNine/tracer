@@ -166,7 +166,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   }
   // 05 · Rabbit: a glass column. Coins leave the belt, arc over and drop into it, landing on a loose pile that drains
   // away through the opaque foot into the island, so it never fills: retired coins are gone for good
-  { const cx = ST[4] + .35, cz = 0, R = .5, TOP = 3.1, FLOOR = .08, BAND = .8, BASE = .2;
+  { const cx = ST[4] + .35, cz = 0, R = .5, TOP = 3.1, FLOOR = .08, BAND = 1.3, BASE = .2;
     const glass = part(new THREE.CylinderGeometry(R, R, TOP - BAND, 48, 1, true), '#dfe9ff', cx, (TOP + BAND) / 2, cz, scene, false,
       { transparent: true, opacity: .26, roughness: .1, depthWrite: false, side: THREE.DoubleSide });
     glass.renderOrder = 2; glass.castShadow = false;
@@ -180,7 +180,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     // the coins in the tube are real bodies (Rapier, loaded once the page is idle; the tube starts empty and fills from
     // there): each drops in off the arc, bounces and settles on the others; whenever the pile holds more than KEEP, the lowest coin (hidden in the foot) is taken
     // away, so the pile drains as fast as it fills and its top stays put
-    const RATE = 3, ARC = 2.4, KEEP = 190, CR = .15, TH = .045;
+    const RATE = 3, ARC = 2.4, KEEP = 240, CR = .15, TH = .045;
     const pile = coins(KEEP + 12), arc = coins(Math.ceil(ARC * RATE) + 2), ob = new THREE.Object3D(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
     for (let i = 0; i < KEEP + 12; i++) pile.setMatrixAt(i, Z);
     const from = new THREE.Vector3(ST[4] - 2.3, .8, .1), over = new THREE.Vector3(cx, TOP + .45, cz);
