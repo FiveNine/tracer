@@ -273,7 +273,7 @@ export async function createFactory(app, el) {
   const HT = [3, 4.6, 4.2, 3.6, 3.4, 8.4];   // how tall each station is (for its framing and its sign)
   const SETS = [box(ST[0] - 3.9, ST[5] + 3.2, -3.6, 3.6, 2).concat([new THREE.Vector3(ST[5], 8.8, -.5), new THREE.Vector3(ST[0], -5, 0), new THREE.Vector3(ST[3], -6, 0)]),
     ...ST.map((x, i) => box(x - (i ? 3 : 3.9), x + 3, -3, 3, HT[i] + .5))];
-  const STOPS = [0, 0, 1, 2, 3, 4, 5, 6, 0];   // the whole line (held for a full step first), each station, the whole line again
+  const STOPS = [1, 1, 2, 3, 4, 5, 6, 0];   // opens close on station 01 (held while it is drawn in), each station in turn, then out to the whole line
   const frame = (pts, rect, aspect) => {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3();
     for (const p of pts) { v.copy(p).applyMatrix4(inv); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
@@ -312,7 +312,7 @@ export async function createFactory(app, el) {
   { const pl = new THREE.Mesh(new THREE.PlaneGeometry(9, 15), new THREE.MeshBasicMaterial({ color: '#0657ff', transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false })); pl.rotation.y = Math.PI / 2; pl.position.y = 1.5; sheet.add(pl);
     sheet.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-6, -4.5], [9, -4.5], [9, 4.5], [-6, 4.5]].map(([y, z]) => new THREE.Vector3(0, y, z))), new THREE.LineBasicMaterial({ color: '#0657ff' }))); }
   // where the sheet stands at each stop: before the line, then just past each station, then beyond the end
-  const SCAN = [ST[0] - 6, ST[0] - 6, ST[0] + 4, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 12];
+  const SCAN = [ST[0] - 4.5, ST[0] + 4, ST[1] + 3.6, ST[2] + 3.6, ST[3] + 3.6, ST[4] + 3.6, ST[5] + 4, ST[5] + 12];
   let scanShown = 1e9;
   let seen = false, p = 0, shown = -1;
   const t0 = performance.now();
