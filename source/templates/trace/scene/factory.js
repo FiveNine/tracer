@@ -177,51 +177,37 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     part(new THREE.CylinderGeometry(R + .16, R + .22, .22, 48), WHITE, cx, FLOOR + .11, cz);        // the collar where it enters the floor
     part(new THREE.TorusGeometry(R + .01, .035, 8, 48), BLUE, cx, TOP, cz, scene, false).rotation.x = Math.PI / 2;   // its rim
     part(new THREE.TorusGeometry(R + .03, .025, 8, 48), WHITE, cx, BAND, cz, scene, false).rotation.x = Math.PI / 2;
-    // the coins in the tube are real bodies (Rapier, loaded once the page is idle): each drops in off the arc, bounces
-    // and settles on the others; whenever the pile holds more than KEEP, the lowest coin (hidden in the foot) is taken
+    // the coins in the tube are real bodies (Rapier, loaded once the page is idle; the tube starts empty and fills from
+    // there): each drops in off the arc, bounces and settles on the others; whenever the pile holds more than KEEP, the lowest coin (hidden in the foot) is taken
     // away, so the pile drains as fast as it fills and its top stays put
     const RATE = 3, ARC = 2.4, KEEP = 190, CR = .15, TH = .045;
     const pile = coins(KEEP + 12), arc = coins(Math.ceil(ARC * RATE) + 2), ob = new THREE.Object3D(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
     for (let i = 0; i < KEEP + 12; i++) pile.setMatrixAt(i, Z);
     const from = new THREE.Vector3(ST[4] - 2.3, .8, .1), over = new THREE.Vector3(cx, TOP + .45, cz);
-    let phys = null;   // { R, world, bodies: [] }
-    const rnd = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-    const drop = (P, j, y, vy) => {   // a new coin body in the tube's mouth
-      const a = rnd(j, 1) * 6.283, r = rnd(j, 2) * .12;
-      const b = P.world.createRigidBody(P.R.RigidBodyDesc.dynamic().setTranslation(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r)
-        .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(j, 3) * .6 - .3, rnd(j, 4) * 6.28, rnd(j, 5) * .6 - .3)))
-        .setLinvel((rnd(j, 6) - .5) * .4, vy, (rnd(j, 7) - .5) * .4).setAngvel({ x: (rnd(j, 8) - .5) * 8, y: (rnd(j, 9) - .5) * 4, z: (rnd(j, 10) - .5) * 8 }).setCcdEnabled(true));
-      P.world.createCollider(P.R.ColliderDesc.cylinder(TH / 2, CR).setFriction(.45).setRestitution(.25).setDensity(8), b);
-      P.bodies.push(b); };
-    const drain = P => { while (P.bodies.length > KEEP) { let lo = 0; for (let i = 1; i < P.bodies.length; i++) if (P.bodies[i].translation().y < P.bodies[lo].translation().y) lo = i;
-        P.world.removeRigidBody(P.bodies[lo]); P.bodies.splice(lo, 1); P.bodies.forEach(b => b.wakeUp()); } };
-    const start = () => import('@runtime/vendor/rapier/rapier.es.js').then(async R => {
-      await R.init();
-      const world = new R.World({ x: 0, y: -9.81, z: 0 }); world.timestep = 1 / 60;
-      const fixed = world.createRigidBody(R.RigidBodyDesc.fixed());
-      world.createCollider(R.ColliderDesc.cylinder(.1, R2 + .2).setTranslation(cx, BASE - .1, cz).setFriction(.6), fixed);   // the floor inside the foot
-      const S = 24; for (let i = 0; i < S; i++) { const a = i / S * Math.PI * 2, hw = Math.PI * (R2 + .06) / S * 1.15;   // the tube's wall, in staves
-        world.createCollider(R.ColliderDesc.cuboid(.06, 2.5, hw).setTranslation(cx + Math.cos(a) * (R2 + .06), BASE + 2.3, cz + Math.sin(a) * (R2 + .06))
-          .setRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a)).setFriction(.2), fixed); }
-      const P = { R, world, bodies: [] };
-      // fill it before it is seen, a little each tick so the page never stalls
-      let k = 0; await new Promise(done => { const tick = () => { for (let n = 0; n < 40; n++) { if (k % 5 === 0 && P.bodies.length < KEEP) drop(P, -1e4 - k, 2.4, -1); world.step(); k++; }
-        k < KEEP * 5 + 240 ? setTimeout(tick, 0) : done(); }; tick(); });
-      phys = P; window.__coins = P; });   // (for QA)
-    (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => start().catch(e => console.warn('coin physics off:', e)));
-    let base = null, last = 0, acc = 0, spawned = -1;
+    // the simulation runs in a worker (coins.worker.js): this side only says when a coin drops in and draws what comes back
     const R2 = R - .03;   // the wall's inner face
+    let worker = null, ready = false, busy = false, sendDt = 0, spawnQ = [], shown = 0;
+    const start = () => { try {
+      worker = new Worker(new URL('./coins.worker.js', import.meta.url), { type: 'module' });
+      worker.onmessage = e => { const m = e.data; if (m.ready) { worker.postMessage({ init: { cx, cz, R2, BASE, TH, CR, KEEP } }); ready = true; return; } busy = false;
+        const { n, buf } = m; shown = n;
+        for (let i = 0; i < n; i++) { const k = i * 7; ob.position.set(buf[k], buf[k + 1], buf[k + 2]); ob.quaternion.set(buf[k + 3], buf[k + 4], buf[k + 5], buf[k + 6]); ob.scale.setScalar(1); ob.updateMatrix(); pile.setMatrixAt(i, ob.matrix); }
+        for (let i = n; i < KEEP + 12; i++) pile.setMatrixAt(i, Z);
+        pile.instanceMatrix.needsUpdate = true; };
+      worker.onerror = e => { console.warn('coin physics off:', e.message); worker = null; };
+      window.__coins = { get count() { return shown; } };   // (for QA)
+    } catch (e) { console.warn('coin physics off:', e); } };
+    (window.requestIdleCallback || (f => setTimeout(f, 1200)))(start);
+    let base = null, last = 0, spawned = null;
     anims.push(t => {
       if (base === null) base = t;
       const T = t - base, dt = Math.min(.1, Math.max(0, T - last)); last = T;
-      if (phys) {
-        // a coin leaves the arc for the tube each 1/RATE s (no backlog after a hidden tab)
-        const due = Math.floor(T * RATE); if (due - spawned > 2) spawned = due - 2;
-        while (spawned < due) { spawned++; drop(phys, spawned, over.y - .25, -2.2); drain(phys); }
-        acc += dt; let n = 0; while (acc >= 1 / 60 && n < 4) { phys.world.step(); acc -= 1 / 60; n++; } if (n === 4) acc = 0;
-        phys.bodies.forEach((b, i) => { const p = b.translation(), r = b.rotation(); ob.position.set(p.x, p.y, p.z); ob.quaternion.set(r.x, r.y, r.z, r.w); ob.scale.setScalar(1); ob.updateMatrix(); pile.setMatrixAt(i, ob.matrix); });
-        for (let i = phys.bodies.length; i < KEEP + 12; i++) pile.setMatrixAt(i, Z);
-        pile.instanceMatrix.needsUpdate = true;
+      if (worker && ready) {
+        // a coin leaves the arc for the tube each 1/RATE s, from the moment physics is ready (the tube starts empty)
+        const due = Math.floor(T * RATE); if (spawned === null || due - spawned > 2) spawned = due - 1;
+        while (spawned < due) spawnQ.push(++spawned);
+        sendDt += dt;
+        if (!busy) { busy = true; worker.postMessage({ step: { dt: sendDt, spawns: spawnQ, y: over.y - .25, vy: -2.2 } }); sendDt = 0; spawnQ = []; }
       }
       // on the way: up off the belt and over in an arc, flipping once, into the mouth of the tube
       for (let k = 0; k < arc.count; k++) {
