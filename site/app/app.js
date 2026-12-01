@@ -416,18 +416,21 @@ function portal() {
   const md = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   let i = 0, moving = false, hover = false, seen = false, paused = !!app.reduced;
   const off = k => { let d = ((k - i) % n + n) % n; return d === n - 1 ? -1 : d; };   // -1: just left, 0: shown, 1: peeking, 2+: waiting off screen
-  const last = cs.map(() => 0);
+  const last = cs.map(() => 0), base = cs.map(() => [0, 0, 1]);
+  let D = 0;
   // where each slot sits, from the stage's size: shown large left of centre, the next half off the right edge
   function layout(instant) {
-    const W = stage.offsetWidth, H = stage.offsetHeight, D = cs[0].offsetWidth, narrow = W < 700;
+    const W = stage.offsetWidth, H = stage.offsetHeight, narrow = W < 700;
+    D = cs[0].offsetWidth;
     const cx = narrow ? W / 2 : Math.max(W * 0.44, D / 2 + 20), cy = H / 2;   // as large as the screen allows, clear of the copy
     const slot = d => d === 0 ? [cx, cy, 1, 1] : d === 1 ? [narrow ? W + D * 0.1 : W - D * 0.02, cy + (narrow ? 0 : D * 0.2), narrow ? 0.36 : 0.4, 1]
       : d === -1 ? [cx - D * 0.55, cy, 0.7, 0] : [W + D * 1.2, cy, 0.4, 1];
     cs.forEach((c, k) => {
       const d = off(k), [x, y, sc, o] = slot(d);
       // a circle that wraps round from the far left to the right goes there unseen
-      const jump = instant || (last[k] < 0 && d > 0) || (last[k] > 1 && d > 1);
+      const jump = instant || (last[k] < 0 && d > 0) || (last[k] > 1 && d > 1) || (last[k] > 1 && d < 0);   // (and back, when dragged the other way)
       c.classList.toggle('no-anim', jump);
+      base[k] = [x - D / 2, y - D / 2, sc];
       c.style.transform = `translate(${(x - D / 2).toFixed(1)}px, ${(y - D / 2).toFixed(1)}px) scale(${sc})`;
       c.style.opacity = o; c.classList.toggle('is-on', d === 0); c.classList.toggle('is-peek', d === 1);
       c.tabIndex = d === 1 ? 0 : -1;
@@ -464,6 +467,36 @@ function portal() {
   layout(true);
   addEventListener('resize', () => layout(true));
   held(); run();
+  // drag: the circles follow the pointer sideways; let go past a short throw (or with a flick) and the next or the
+  // previous place takes over, otherwise they settle back. Vertical swipes still scroll the page.
+  let dn = null, dragged = false;
+  stage.addEventListener('pointerdown', e => {
+    if (moving || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    dn = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, v: 0, on: false, id: e.pointerId }; dragged = false;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!dn || e.pointerId !== dn.id) return;
+    const dx = e.clientX - dn.x, dy = e.clientY - dn.y;
+    if (!dn.on) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) { if (Math.abs(dy) > 10) dn = null; return; }
+      dn.on = dragged = true; stage.setPointerCapture(e.pointerId); el.classList.add('is-drag', 'is-moving'); el.classList.remove('is-run');
+      cs.forEach(c => c.classList.add('no-anim'));
+    }
+    const now = performance.now(); dn.v = (dx - dn.dx) / Math.max(1, now - dn.t); dn.t = now; dn.dx = dx;
+    const m = dx / (1 + Math.abs(dx) / (D * 1.4));   // a little resistance the further it goes
+    cs.forEach((c, k) => { const [x, y, sc] = base[k]; c.style.transform = `translate(${(x + m * (off(k) === 0 ? 1 : 0.8)).toFixed(1)}px, ${y.toFixed(1)}px) scale(${sc})`;
+      if (off(k) === 0) c.style.opacity = Math.max(0.25, 1 + Math.min(0, m) / (D * 0.5)).toFixed(3); });   // the shown one fades as it is pulled over the copy, as it does when it leaves
+  });
+  const release = e => {
+    if (!dn || e.pointerId !== dn.id) return;
+    const d = dn; dn = null; if (!d.on) return;
+    el.classList.remove('is-drag'); cs.forEach(c => c.classList.remove('no-anim'));
+    const dir = d.dx < -Math.min(80, D * 0.12) || d.v < -0.5 ? 1 : d.dx > Math.min(80, D * 0.12) || d.v > 0.5 ? -1 : 0;
+    if (dir) { el.classList.remove('is-moving'); go((i + dir + n) % n); }
+    else { layout(false); setTimeout(() => { if (!moving) { el.classList.remove('is-moving'); run(); } }, 600); }
+  };
+  stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+  stage.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);   // a drag is not a click
   window.__portal = { go, get i() { return i; } };   // for stills and QA
 }
 
