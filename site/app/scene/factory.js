@@ -327,6 +327,7 @@ export async function createFactory(app, el) {
 
   // ---- signs: one per station, pinned above it ----
   const ANCH = ST.map((x, i) => new THREE.Vector3(x, HT[i] + .1, i === 5 ? -.5 : 0));
+  const ANCH_LOW = ST.map(x => new THREE.Vector3(x, -1.2, 2.2));   // under the island's front edge: the overview hangs every other sign here
   const signs = items.map((it, i) => { const d = document.createElement('div'); d.className = 'fx-sign'; d.innerHTML = `<i>0${i + 1}</i><b></b>`; d.querySelector('b').textContent = it.sign || it.title; signsBox.appendChild(d); return d; });
 
   // ---- the line is drawn into being: a clean straight wipe moves side to side with the scroll. Every surface right of it is
@@ -403,10 +404,12 @@ export async function createFactory(app, el) {
     R.render(scene, cam);
     const boxes = [];
     for (let k = 0; k < signs.length; k++) {
-      v.copy(ANCH[k]).project(cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+      const low = at === 0 && (k === 1 || k === 3); signs[k].classList.toggle('low', low);   // 02 and 04 hang below; 06 stands on the tall tower
+      v.copy(low ? ANCH_LOW[k] : ANCH[k]).project(cam); const ax = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+      const hw = signs[k].offsetWidth / 2 + 10, x = ax < -60 || ax > W + 60 ? ax : Math.min(W - hw, Math.max(hw, ax));   // kept inside the screen
       signs[k].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       // a sign never sits on the copy: its box (centred on x, standing above y) is checked against the copy's
-      const sw = signs[k].offsetWidth, sh = signs[k].offsetHeight, l = x - sw / 2, t = y - 56;
+      const sw = signs[k].offsetWidth, sh = signs[k].offsetHeight, l = x - sw / 2, t = low ? y + 16 : y - 56;
       const C = at > 0 ? CRs : CRo, onCopy = l < C.r && l + sw > C.l && t < C.b && t + sh > C.t;
       let onSign = false; for (let j = 0; j < k; j++) { const q = boxes[j]; if (q && l < q[2] && l + sw > q[0] && t < q[3] && t + sh > q[1]) onSign = true; }   // nor on another sign
       const hide = onCopy || onSign || signs[k].classList.contains('dim'); boxes[k] = hide ? null : [l - 4, t - 4, l + sw + 4, t + sh + 4];

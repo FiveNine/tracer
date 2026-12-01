@@ -486,9 +486,6 @@
       "stage": "none",
       "eyebrow": "The Carrot ecosystem",
       "title": "How a tonne of carbon becomes a token.",
-      "lede": [
-       "Six stations, one line. Scroll to walk it, from a forest to a retired tonne."
-      ],
       "model": "models/rabbit.glb",
       "items": [
        {

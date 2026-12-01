@@ -151,7 +151,7 @@ pages['index'], xpages['index'] = page(
             ctas=[{'label': 'Buy TRCR', 'href': '@buy'}, {'label': 'Learn about TRCR', 'href': 'token', 'ghost': True}], stageBox=True),
         # the Carrot machine (scene/factory.js); the world turns to paper only once its stage covers the screen
         sec('machine', 'factory', 'paper', 'hidden', 2, _hold=.97, _shift='0vh', eyebrow='The Carrot ecosystem', title='How a tonne of carbon becomes a token.',
-            lede=['Six stations, one line. Scroll to walk it, from a forest to a retired tonne.'], model='models/rabbit.glb', items=[
+            model='models/rabbit.glb', items=[
                 {'title': 'Removal projects', 'sign': 'Removal projects', 'body': 'Forests, mangroves, biochar and crushed basalt pull CO₂ out of the air. Every tonne removed is measured.'},
                 {'title': 'Endorsed', 'sign': 'Endorsed', 'body': 'An Endorser admitted by the DAO checks the project and stamps each tonne, once. No tonne is counted twice.'},
                 {'title': 'Minted as CRRT, on Base', 'sign': 'Minted as CRRT', 'body': 'The endorsed tonne becomes 1,000,000 CRRT: one token for every gram, each one traceable to its tonne.'},
