@@ -126,15 +126,15 @@ def tags_timeline(k):
     return [{'id': i, 'k': k, 'label': l} for i, l in zip(TL_IDS, TL_LABELS)]   # vertical run: labels to the right
 
 
-PLACES = [
-                {'title': 'Mangroves', 'img': 'photos/mangrove-portal.webp', 'body': 'Coastal forests lock carbon into their roots and the mud beneath them.',
-                 'credit': 'Photo: Priyaflorenceshah, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Mangrove_forests_of_Mumbai.jpg)'},
-                {'title': 'Reforestation', 'img': 'photos/forest-portal.webp', 'body': 'Trees planted on cleared land draw carbon down as they grow.',
-                 'credit': 'Photo: Sidoine Mbogni, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_de_la_for%C3%AAt_tropicale_%C3%A0_Bodiman,_Yabassi,_Cameroun.jpg)'},
-                {'title': 'Enhanced rock weathering', 'img': 'photos/basalt-portal.webp', 'body': 'Crushed basalt spread on fields binds CO₂ into stable minerals as it weathers.',
+PLACES = [   # the four Puro types of removal behind the first CARTs (CART launch memo, Dec 2026)
+                {'title': 'Enhanced rock weathering', 'img': 'photos/basalt-portal.webp', 'body': 'Crushed basalt spread on fields binds CO₂ into stable minerals as it weathers. Grade 1.',
                  'credit': 'Photo: Andy Waddington, [CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Basalt_columns,_west_coast_of_Kerrera_-_geograph.org.uk_-_1754060.jpg)'},
-                {'title': 'Biochar', 'img': 'photos/biochar-portal.webp', 'body': 'Plant waste heated without oxygen becomes a stable char that holds carbon in soil for centuries.',
-                 'credit': 'Photo: Tim Brunauer / GIZ, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Charged_and_inoculated_biochar_ready_for_soil_application.jpg)'}]
+                {'title': 'Geologically stored carbon', 'img': 'photos/storage-portal.webp', 'body': 'Captured CO₂ is injected deep underground and stored in rock formations for good. Grade 1.',
+                 'credit': 'Photo: Implicit Matrix, [CC BY 4.0](https://commons.wikimedia.org/wiki/File:Aquistore_wellhead.jpg)'},
+                {'title': 'Biochar', 'img': 'photos/biochar-portal.webp', 'body': 'Plant waste heated without oxygen becomes a stable char that holds carbon in soil for centuries. Grade 3.',
+                 'credit': 'Photo: Tim Brunauer / GIZ, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Charged_and_inoculated_biochar_ready_for_soil_application.jpg)'},
+                {'title': 'Terrestrial storage of biomass', 'img': 'photos/biomass-portal.webp', 'body': 'Wood and plant matter are buried in sealed ground, where they keep their carbon instead of rotting. Grade 3.',
+                 'credit': 'Photo: Marek Ślusarczyk (Tupungato), [CC BY 3.0](https://commons.wikimedia.org/wiki/File:005_Logging_industry_in_New_Zealand_-_tree_trunk_piles,_timber_logs_stockpile.jpg)'}]
 
 pages, xpages = {}, {}
 
