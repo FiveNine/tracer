@@ -3,8 +3,8 @@
  "slug": "tracer",
  "lang": "en",
  "meta": {
-  "title": "Tracer: carbon removal, traced on-chain",
-  "description": "Tracer is a real-world asset project on Base. TRCR holders govern the Carrot protocol.",
+  "title": "Tracer: carbon removal, traced onchain",
+  "description": "Tracer is a real-world asset project on Base. TRCR holders govern the CART Protocol.",
   "noindex": true
  },
  "brand": {
@@ -82,7 +82,7 @@
    "symbol": "TRCR",
    "name": "Tracer",
    "network": "Base",
-   "address": "",
+   "address": "0x059960D9Cd3cEE9d54Ba8A602D6Ed42b5773B73B",
    "decimals": 18,
    "addressPending": "Contract published at launch"
   },
@@ -113,7 +113,7 @@
    }
   ],
   "footer": {
-   "tagline": "Carbon removal, traced on-chain. A real-world asset project on Base, governed by TRCR holders.",
+   "tagline": "Carbon removal, traced onchain. A real-world asset project on Base, governed by TRCR holders.",
    "columns": [
     {
      "title": "Tracer",
@@ -204,9 +204,9 @@
    "risk": "Crypto assets are volatile and you can lose what you put in. Nothing here is financial advice. [Read the risk disclaimer](disclaimer.html)."
   },
   "announce": {
-   "label": "TRCR airdrop on Base",
-   "text": "Details coming soon",
-   "href": "token#airdrop"
+   "label": "TRCR is live on Base",
+   "text": "Get the official contract",
+   "href": "token#contract"
   },
   "tracy": {
    "name": "Tracy",
@@ -218,7 +218,7 @@
     "What is TRCR?",
     "How do I buy TRCR?",
     "How do I vote?",
-    "What is a Rabbit?"
+    "What is CART?"
    ],
    "placeholder": "Ask about TRCR, Base, voting…",
    "note": "Preview: Tracy answers from this site's FAQ, in your browser. The full assistant is coming soon.",
@@ -232,7 +232,7 @@
     "group": "Token",
     "q": "What is TRCR?",
     "a": [
-     "TRCR is Tracer's governance token on Base. Holders use it to propose and vote on how the Carrot protocol runs."
+     "TRCR is Tracer's governance token on Base. Holders use it to propose and vote on how the CART Protocol runs."
     ],
     "tags": [
      "token",
@@ -243,7 +243,7 @@
     "group": "Token",
     "q": "What is the official contract address?",
     "a": [
-     "It is published on the [token page](token.html#contract) at launch, and nowhere else. Always check it before you buy."
+     "0x059960D9Cd3cEE9d54Ba8A602D6Ed42b5773B73B, on Base. It is always on the [token page](token.html#contract). Check it before you buy."
     ],
     "tags": [
      "contract",
@@ -268,7 +268,7 @@
     "group": "Token",
     "q": "What is the total supply?",
     "a": [
-     "12,500,000,000 TRCR {tbc}, all minted once at genesis. There is no mint function, so supply can never go up; burns can only bring it down."
+     "12,500,000,000 TRCR, all minted once on Base on 16 December 2026. There is no mint function, so supply can never go up; burns can only bring it down."
     ],
     "tags": [
      "supply",
@@ -281,7 +281,7 @@
     "group": "Token",
     "q": "Where are the tokens held?",
     "a": [
-     "In five Safes: Tracer Foundation, Team & advisors, Ecosystem, Treasury and Early backers. Their addresses are published on the token page."
+     "Most of the supply is in 31 vesting contracts. The rest is with holders or in four Safes: Tracer Foundation, Team & advisors, Ecosystem and Treasury (which also holds the Early backers allocation). Addresses and balances are on the [token page](token.html#distribution)."
     ],
     "tags": [
      "safe",
@@ -305,25 +305,39 @@
    },
    {
     "group": "Airdrop",
-    "q": "Who gets the airdrop?",
+    "q": "Who got the airdrop?",
     "a": [
-     "Eligibility will be published on the [token page](token.html#airdrop) before the drop {tbc}."
+     "Every TRCR holder on Arbitrum One at the snapshot: block 533,896,831, 16 December 2026. Details are on the [token page](token.html#airdrop)."
     ],
     "tags": [
      "airdrop",
      "eligible",
-     "eligibility"
+     "eligibility",
+     "snapshot"
     ]
    },
    {
     "group": "Airdrop",
     "q": "Do I need to claim the airdrop?",
     "a": [
-     "How tokens arrive will be published on the token page {tbc}. We will never ask for your recovery phrase or send you to another site to claim."
+     "No. Tokens were sent to the same address on Base, 1 for 1, on 16 December 2026. We will never ask for your recovery phrase or send you to another site to claim."
     ],
     "tags": [
      "claim",
      "airdrop"
+    ]
+   },
+   {
+    "group": "Airdrop",
+    "q": "I held TRCR on Arbitrum. What now?",
+    "a": [
+     "Your balance is on Base at the same address. Add the Base network to your wallet and import the contract from the [token page](token.html#contract). TRCR on Arbitrum is no longer the official token."
+    ],
+    "tags": [
+     "arbitrum",
+     "migration",
+     "old",
+     "bridge"
     ]
    },
    {
@@ -365,7 +379,7 @@
     "group": "Governance",
     "q": "What can the DAO decide?",
     "a": [
-     "Which Endorsers may license carbon projects, which stablecoins are accepted, how the marketplace runs, pauses and contract upgrades."
+     "Which registries may act as Authenticators, which stablecoins are accepted, how CART Market runs, pauses and contract upgrades."
     ],
     "tags": [
      "dao",
@@ -414,34 +428,75 @@
    },
    {
     "group": "Ecosystem",
-    "q": "What is CRRT?",
+    "q": "What is CART?",
     "a": [
-     "The Carrot protocol's carbon asset. One slice is one gram of endorsed carbon removal; a million slices is a tonne."
+     "CART (CArbon dioxide Removed Ton) is the onchain copy of one metric ton of CO₂ removal, certified by a registry such as Puro.earth. One CART is 1,000,000 grams, and each gram can be sold, resold or retired on its own."
     ],
     "tags": [
-     "crrt",
+     "cart",
      "credit",
-     "carbon"
+     "carbon",
+     "gram",
+     "token"
     ]
    },
    {
     "group": "Ecosystem",
-    "q": "What is a Rabbit?",
+    "q": "What is a CORC?",
     "a": [
-     "A retirement container. CRRT sent into a Rabbit is retired permanently, with its beneficiary and purpose on record. It can never be taken back out."
+     "A CO₂ Removal Certificate, issued by Puro.earth for one metric ton of certified carbon removal. Each CORC becomes exactly one CART, and is not sold or retired anywhere else while that CART exists."
     ],
     "tags": [
-     "rabbit",
+     "corc",
+     "puro",
+     "certificate",
+     "registry"
+    ]
+   },
+   {
+    "group": "Ecosystem",
+    "q": "What is a CART Retirement Record?",
+    "a": [
+     "The permanent onchain record of a retirement, down to one gram, with the buyer as beneficiary. Retired grams can never be used again. When every gram of a CART is retired, the underlying credit is retired at the registry."
+    ],
+    "tags": [
      "retire",
      "retirement",
+     "record",
      "offset"
     ]
    },
    {
     "group": "Ecosystem",
-    "q": "Where can I buy carbon credits?",
+    "q": "What is a grade?",
     "a": [
-     "On the Carbon Pioneers marketplace, coming soon. The Carbon Impact Scan will guide you from your footprint to the right credits."
+     "How long the carbon stays removed: grade 1 more than 10,000 years, grade 2 more than 1,000, grade 3 more than 100 and grade 4 more than 10. Every CART keeps its grade."
+    ],
+    "tags": [
+     "grade",
+     "durability",
+     "permanence"
+    ]
+   },
+   {
+    "group": "Ecosystem",
+    "q": "How can I check a gram?",
+    "a": [
+     "Every gram will have a proof page on CART-scan, by Carbon Pioneers: its grade, type of removal and registry, and how many grams are held and retired. Anyone can check it against the registry."
+    ],
+    "tags": [
+     "cartscan",
+     "cart-scan",
+     "check",
+     "verify",
+     "proof"
+    ]
+   },
+   {
+    "group": "Ecosystem",
+    "q": "Where can I buy carbon removal?",
+    "a": [
+     "On Carbon Pioneers, coming soon, by the gram. The Carbon Impact Scan will guide you from your footprint to the right removal."
     ],
     "tags": [
      "marketplace",
@@ -453,8 +508,8 @@
   ],
   "pages": {
    "index": {
-    "title": "Tracer: carbon removal, traced on-chain",
-    "description": "Tracer is a real-world asset project on Base. TRCR holders govern the Carrot protocol, where verified carbon removal is issued, traded and retired on-chain.",
+    "title": "Tracer: carbon removal, traced onchain",
+    "description": "Tracer is a real-world asset project on Base. TRCR holders govern the CART Protocol, where certified carbon removal is created, traded and retired onchain.",
     "sections": [
      {
       "id": "hero",
@@ -464,7 +519,7 @@
       "full": true,
       "title": "Leave No Trace.",
       "lede": [
-       "Tracer turns verified carbon removal into an on-chain asset on Base, and retires it for good. TRCR holders run it."
+       "Tracer turns certified carbon removal into an onchain asset on Base, and retires it for good. TRCR holders run it."
       ],
       "ctas": [
        {
@@ -484,39 +539,38 @@
       "kind": "factory",
       "tone": "paper",
       "stage": "none",
-      "eyebrow": "The Carrot ecosystem",
-      "title": "How a tonne of carbon becomes a token.",
-      "model": "models/rabbit.glb",
+      "eyebrow": "The CART Protocol",
+      "title": "How a ton of carbon removal becomes a token.",
       "items": [
        {
         "title": "Removal projects",
         "sign": "Removal projects",
-        "body": "Forests, mangroves, biochar and crushed basalt pull CO₂ out of the air. Every tonne removed is measured."
+        "body": "Biochar, enhanced rock weathering and other removal projects take CO₂ out of the air. A registry certifies every metric ton removed."
        },
        {
-        "title": "Endorsed",
-        "sign": "Endorsed",
-        "body": "An Endorser admitted by the DAO checks the project and stamps each tonne, once. No tonne is counted twice."
+        "title": "Authenticated",
+        "sign": "Authenticated",
+        "body": "A registry admitted by the DAO as Authenticator, starting with Puro.earth, vouches for each ton. One registry credit, one onchain copy, never two."
        },
        {
-        "title": "Minted as CRRT, on Base",
-        "sign": "Minted as CRRT",
-        "body": "The endorsed tonne becomes 1,000,000 CRRT: one token for every gram, each one traceable to its tonne."
+        "title": "Created as CART",
+        "sign": "CART Creation",
+        "body": "Each certified ton becomes one CART of 1,000,000 grams. It keeps its grade, type of removal and registry link through every split and transfer."
        },
        {
-        "title": "Sold on the marketplace",
-        "sign": "Marketplace",
-        "body": "Projects list CRRT at a fixed price, paid in admitted stablecoins. No protocol fees."
+        "title": "Sold on CART Market",
+        "sign": "CART Market",
+        "body": "Companies and consumers buy grams and resell them to each other. Payment settles onchain or outside the chain. Zero protocol fees."
        },
        {
-        "title": "Retired in a Rabbit",
-        "sign": "Retired in a Rabbit",
-        "body": "Send CRRT into a Rabbit and it is retired for good, with the beneficiary on public record."
+        "title": "Retired, on record",
+        "sign": "CART Retirement Record",
+        "body": "Retire as little as one gram. Each retirement creates a CART Retirement Record, with the buyer as beneficiary."
        },
        {
         "title": "Run by TRCR holders",
         "sign": "Run by TRCR holders",
-        "body": "TRCR holders vote on who may endorse, what the market accepts and how it runs. The Timelock carries it out."
+        "body": "TRCR holders vote on which registries may authenticate, how CART Market runs and every upgrade. The Timelock carries it out."
        }
       ]
      },
@@ -527,9 +581,9 @@
       "stage": "none",
       "full": true,
       "eyebrow": "Real-world assets",
-      "title": "Every tonne has a place.",
+      "title": "Every ton has a place.",
       "lede": [
-       "Each CRRT comes from a real removal project you can look into: where it is, who endorsed it, how much has been issued and how much is retired."
+       "Every CART keeps the grade, type of removal and registry of the ton behind it. Anyone can check a gram against the registry."
       ],
       "items": [
        {
@@ -545,7 +599,7 @@
         "credit": "Photo: Sidoine Mbogni, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_de_la_for%C3%AAt_tropicale_%C3%A0_Bodiman,_Yabassi,_Cameroun.jpg)"
        },
        {
-        "title": "Enhanced weathering",
+        "title": "Enhanced rock weathering",
         "img": "photos/basalt-portal.webp",
         "body": "Crushed basalt spread on fields binds CO₂ into stable minerals as it weathers.",
         "credit": "Photo: Andy Waddington, [CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Basalt_columns,_west_coast_of_Kerrera_-_geograph.org.uk_-_1754060.jpg)"
@@ -564,7 +618,7 @@
         "ghost": true
        }
       ],
-      "note": "The kinds of removal behind CRRT. Endorsed projects are listed on the marketplace at launch."
+      "note": "Kinds of carbon removal. Each CART records its type of removal and its grade."
      },
      {
       "id": "token",
@@ -575,7 +629,7 @@
       "eyebrow": "The token",
       "title": "What is TRCR?",
       "lede": [
-       "The governance token of the Carrot protocol, on Base. Hold it, delegate it, vote with it."
+       "The governance token of the CART Protocol, on Base. Hold it, delegate it, vote with it."
       ],
       "items": [
        {
@@ -589,8 +643,8 @@
         "href": "governance#how"
        },
        {
-        "title": "Get it in the airdrop",
-        "tag": "Next",
+        "title": "The airdrop from Arbitrum",
+        "tag": "Done",
         "href": "token#airdrop"
        },
        {
@@ -634,16 +688,16 @@
        },
        {
         "title": "Vote or propose",
-        "body": "On Endorsers, payment tokens, the marketplace and upgrades."
+        "body": "On Authenticators, payment tokens, CART Market and upgrades."
        },
        {
         "title": "The Timelock executes",
-        "body": "A passed proposal waits in public before it runs on-chain. No back door."
+        "body": "A passed proposal waits in public before it runs onchain. No back door."
        }
       ],
       "dial": {
        "label": "Timelock · example proposal",
-       "caption": "until it can run on-chain",
+       "caption": "until it can run onchain",
        "secs": 101520,
        "total": 172800
       },
@@ -683,7 +737,7 @@
       "items": [
        {
         "title": "Marketplace",
-        "body": "Buy CRRT from endorsed projects.",
+        "body": "Buy certified carbon removal by the gram.",
         "status": "Coming soon",
         "href": "@carbonPioneers"
        },
@@ -716,7 +770,7 @@
       "eyebrow": "Roadmap",
       "title": "Built, tested, and next up.",
       "lede": [
-       "The protocol is built and tested on testnet. Next: the airdrop, the QuickSwap launch and mainnet on Base."
+       "TRCR is live on Base. Next: the CART Protocol on mainnet, with the first CARTs from Puro.earth, and trading on QuickSwap."
       ],
       "items": [],
       "ctas": [
@@ -775,7 +829,7 @@
    },
    "token": {
     "title": "TRCR token: contract, airdrop, how to buy · Tracer",
-    "description": "The official TRCR guide: contract address, how to buy on QuickSwap, the airdrop on Base and the five Safes that hold the supply.",
+    "description": "The official TRCR guide: contract address, how to buy on QuickSwap, the airdrop from Arbitrum and where the supply sits.",
     "sections": [
      {
       "id": "top",
@@ -801,13 +855,13 @@
         "href": "#buy"
        },
        {
-        "title": "The airdrop on Base",
+        "title": "The airdrop from Arbitrum",
         "tag": "Airdrop",
         "href": "#airdrop"
        },
        {
         "title": "Where every token sits",
-        "tag": "Five Safes",
+        "tag": "Distribution",
         "href": "#distribution"
        }
       ],
@@ -856,12 +910,12 @@
        {
         "k": "Total supply",
         "v": "12,500,000,000",
-        "note": "{tbc}"
+        "note": "Minted once, on 16 December 2026"
        },
        {
         "k": "Minting",
         "v": "None after genesis",
-        "note": "The whole supply was minted once. There is no mint function."
+        "note": "The whole supply was minted once. There is no mint function, and the contract has no owner."
        },
        {
         "k": "Burning",
@@ -925,16 +979,17 @@
       "eyebrow": "Airdrop",
       "title": "The TRCR airdrop on Base.",
       "body": [
-       "Everything about the drop is published here first.",
+       "TRCR moved from Arbitrum One to Base. Holders received the same balance on Base, with nothing to claim.",
        {
         "list": [
-         "Who is eligible: {tbc}",
-         "Snapshot: {tbc}",
-         "How tokens arrive: {tbc}",
-         "When: {tbc}"
+         "Who: every TRCR holder on Arbitrum One at the snapshot.",
+         "Snapshot: Arbitrum One block 533,896,831, 16 December 2026, 16:44 UTC.",
+         "How tokens arrived: sent to the same address on Base, 1 for 1. Vesting positions continue in new vesting contracts on Base.",
+         "When: 16 December 2026. The airdrop is complete."
         ]
        },
-       "**We will never DM you first, ask for your seed phrase or send you to another site to claim.** The only official contract is the one on this page."
+       "TRCR on Arbitrum is no longer the official token. The only official contract is the one on this page.",
+       "**We will never DM you first, ask for your seed phrase or send you to another site to claim.** There is nothing to claim."
       ]
      },
      {
@@ -945,13 +1000,13 @@
       "eyebrow": "Distribution",
       "title": "Nothing hidden.",
       "lede": [
-       "Every TRCR was minted once, at genesis. Everything outside circulation sits in five multisig Safes on Base, open for anyone to check."
+       "Every TRCR was minted once, on Base. Most of the supply is locked in vesting contracts; the rest sits in four multisig Safes or with holders. All of it is open for anyone to check."
       ],
       "metrics": [
        {
         "k": "Total supply",
         "v": "12.5B",
-        "note": "TRCR on Base {tbc}"
+        "note": "TRCR on Base, minted 16 Dec 2026"
        },
        {
         "k": "Minted since genesis",
@@ -960,37 +1015,41 @@
         "note": "There is no mint function"
        },
        {
-        "k": "Held in",
-        "v": "5 Safes",
-        "note": "Multisigs, listed below"
+        "k": "In vesting",
+        "v": "9.35B",
+        "note": "31 vesting contracts, on their original schedules"
        },
        {
-        "k": "Burns",
-        "v": "Only down",
-        "note": "Holders can burn their own"
+        "k": "In Safes",
+        "v": "1.86B",
+        "note": "Four 2-of-5 multisigs, listed below"
        }
       ],
-      "note": "Allocations per Safe are published with the addresses at launch.",
+      "note": "Safe balances as at launch, 16 December 2026. The Early backers allocation is held in the Treasury Safe. Follow the links for live balances.",
       "items": [
        {
         "name": "Tracer Foundation",
-        "purpose": "Long-term stewardship of the project."
+        "purpose": "Long-term stewardship of the project.",
+        "amount": "157.9M TRCR",
+        "address": "0x0d53fFaD7894dbec7E84c5b99DD338fefe607374"
        },
        {
         "name": "Team & advisors",
-        "purpose": "The people building Tracer."
+        "purpose": "The people building Tracer.",
+        "amount": "110.2M TRCR",
+        "address": "0x17D39151d942F92cB91dfaE459628c5D399d20b7"
        },
        {
         "name": "Ecosystem",
-        "purpose": "Grants, partners and growth."
+        "purpose": "Grants, partners and growth.",
+        "amount": "462.2M TRCR",
+        "address": "0x3AcD4FaB3b8E1f96A1E1d66A618Cfc7868d9Acd0"
        },
        {
         "name": "Treasury",
-        "purpose": "Run by the DAO."
-       },
-       {
-        "name": "Early backers",
-        "purpose": "Those who supported Tracer early."
+        "purpose": "Run by the DAO, with the Early backers allocation.",
+        "amount": "1.13B TRCR",
+        "address": "0xaC002Fd37691F41E25a5A957f313555285939153"
        }
       ]
      },
@@ -1013,7 +1072,7 @@
    },
    "governance": {
     "title": "Governance: how the Tracer DAO works · Tracer",
-    "description": "TRCR holders govern the Carrot protocol through an on-chain Governor and Timelock. What the DAO decides and how to take part.",
+    "description": "TRCR holders govern the CART Protocol through an onchain Governor and Timelock. What the DAO decides and how to take part.",
     "sections": [
      {
       "id": "top",
@@ -1025,7 +1084,7 @@
       "eyebrow": "Governance",
       "title": "Hold. Delegate. Vote. _Wait._ Execute.",
       "lede": [
-       "TRCR holders steer the Carrot protocol through an on-chain Governor and Timelock. No admin keys, no back door: if it changes, it was voted."
+       "TRCR holders steer the CART Protocol through an onchain Governor and Timelock. No admin keys, no back door: if it changes, it was voted."
       ],
       "items": [
        {
@@ -1047,7 +1106,7 @@
       ],
       "dial": {
        "label": "Timelock · example proposal",
-       "caption": "until it can run on-chain",
+       "caption": "until it can run onchain",
        "secs": 101520,
        "total": 172800
       },
@@ -1072,16 +1131,16 @@
       "title": "The rules of the market are a vote.",
       "items": [
        {
-        "title": "Endorsers",
-        "body": "Who may license carbon removal projects and endorse their credits, and who loses that right."
+        "title": "Authenticators",
+        "body": "Which registries may authenticate carbon removal for CART, starting with Puro.earth, and who loses that license."
        },
        {
         "title": "Payment tokens",
-        "body": "Which stablecoins the marketplace and campaigns accept."
+        "body": "Which stablecoins CART Market and Future CART accept."
        },
        {
-        "title": "The marketplace",
-        "body": "Listing currency, and closing or reopening project shops."
+        "title": "CART Market",
+        "body": "Listing currency, and closing or reopening shops."
        },
        {
         "title": "Safety switches",
@@ -1092,8 +1151,8 @@
         "body": "Every contract upgrade passes through a vote and the Timelock."
        },
        {
-        "title": "Seed transfers",
-        "body": "Whether pre-funding entitlements may change hands."
+        "title": "Future CART",
+        "body": "Whether forward-financing entitlements may change hands."
        }
       ]
      },
@@ -1134,7 +1193,7 @@
         "{tbc}"
        ]
       ],
-      "note": "Values are set for Base when the protocol launches on mainnet."
+      "note": "Values are set for Base when the CART Protocol launches on mainnet."
      },
      {
       "id": "faq",
@@ -1286,8 +1345,8 @@
     "art": []
    },
    "ecosystem": {
-    "title": "Ecosystem: the Carrot protocol and where to go next · Tracer",
-    "description": "How the Carrot protocol turns verified carbon removal into an on-chain asset, and where to find the marketplace, the Carbon Impact Scan, the academy and the news.",
+    "title": "Ecosystem: the CART Protocol and where to go next · Tracer",
+    "description": "How the CART Protocol turns certified carbon removal into an onchain asset, and where to find the marketplace, CART-scan, the Carbon Impact Scan, the academy and the news.",
     "sections": [
      {
       "id": "top",
@@ -1299,7 +1358,7 @@
       "eyebrow": "Ecosystem",
       "title": "One protocol. Real carbon. Many ways in.",
       "lede": [
-       "Tracer governs the Carrot protocol. The carbon side of the project, from news to the marketplace, lives on Carbon Pioneers."
+       "Tracer governs the CART Protocol. The carbon side of the project, from news to the marketplace and CART-scan, lives on Carbon Pioneers."
       ],
       "items": [
        {
@@ -1315,7 +1374,7 @@
         "credit": "Photo: Sidoine Mbogni, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_de_la_for%C3%AAt_tropicale_%C3%A0_Bodiman,_Yabassi,_Cameroun.jpg)"
        },
        {
-        "title": "Enhanced weathering",
+        "title": "Enhanced rock weathering",
         "img": "photos/basalt-portal.webp",
         "body": "Crushed basalt spread on fields binds CO₂ into stable minerals as it weathers.",
         "credit": "Photo: Andy Waddington, [CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Basalt_columns,_west_coast_of_Kerrera_-_geograph.org.uk_-_1754060.jpg)"
@@ -1341,10 +1400,10 @@
       "tone": "paper",
       "stage": "none",
       "eyebrow": "The RWA idea",
-      "title": "Why carbon removal belongs on-chain.",
+      "title": "Why carbon removal belongs onchain.",
       "body": [
-       "Carbon credits have a trust problem: the same tonne can be counted twice, and retirements are hard to check.",
-       "On the Carrot protocol each credit is endorsed once, issued as CRRT down to the gram and retired in public. **Anyone can follow a tonne from the project that removed it to the Rabbit that retired it.**"
+       "Carbon credits have a trust problem: the same ton can be counted twice, and retirements are hard to check.",
+       "On the CART Protocol each registry credit gets one onchain copy, never two: a CART of 1,000,000 grams that keeps its grade, type of removal and registry link. **Anyone can follow a ton from the registry that certified it to the CART Retirement Record that retired it.**"
       ]
      },
      {
@@ -1354,27 +1413,27 @@
       "stage": "none",
       "full": true,
       "eyebrow": "How it works",
-      "title": "Five parts, one market.",
+      "title": "Four contracts. Real registries.",
       "items": [
        {
-        "title": "Endorsers",
-        "body": "Admitted by the DAO. They license projects and endorse each credit once."
+        "title": "CART Creation",
+        "body": "Authentication, licensing, issuance and fractionalization. One certified ton becomes one CART of 1,000,000 grams."
        },
        {
-        "title": "CRRT",
-        "body": "The carbon asset. One slice is one gram; a million slices is a tonne."
+        "title": "CART Market",
+        "body": "Transfer of ownership and settlement, by the gram. Payment can also be made outside the chain."
        },
        {
-        "title": "Seed campaigns",
-        "body": "Back a project before delivery and receive its CRRT as it is issued."
+        "title": "CART Retirement Record",
+        "body": "The permanent record of each retirement, down to one gram, with the beneficiary named."
        },
        {
-        "title": "Marketplace",
-        "body": "Fixed-price listings, paid in one transaction, with no protocol fees."
+        "title": "Future CART",
+        "body": "Forward financing of carbon removal projects. Comes after the launch."
        },
        {
-        "title": "Rabbits",
-        "body": "Retirement containers. CRRT sent in is retired for good."
+        "title": "Authenticators",
+        "body": "Registries admitted by the DAO, starting with Puro.earth. Open source, zero protocol fees."
        }
       ]
      },
@@ -1389,13 +1448,19 @@
       "items": [
        {
         "title": "Marketplace",
-        "body": "Buy CRRT from endorsed removal projects.",
+        "body": "Buy certified carbon removal by the gram.",
+        "status": "Coming soon",
+        "href": "@carbonPioneers"
+       },
+       {
+        "title": "CART-scan",
+        "body": "Check any gram against its registry: grade, type of removal, held and retired.",
         "status": "Coming soon",
         "href": "@carbonPioneers"
        },
        {
         "title": "Carbon Impact Scan",
-        "body": "A guided scan of your footprint, then the credits to match.",
+        "body": "A guided scan of your footprint, then the removal to match.",
         "status": "Coming soon",
         "href": "@carbonPioneers"
        },
@@ -1412,7 +1477,7 @@
         "href": "@carbonPioneers"
        }
       ],
-      "note": "Protocol stats (tonnes issued and retired, active projects) go live here after mainnet."
+      "note": "Protocol stats (tons created and retired, grades and types of removal) go live here after mainnet."
      },
      {
       "id": "faq",
@@ -1432,7 +1497,7 @@
    },
    "roadmap": {
     "title": "Roadmap · Tracer",
-    "description": "Where Tracer is: the protocol is built and tested; next come the TRCR airdrop, the QuickSwap launch and mainnet on Base.",
+    "description": "Where Tracer is: TRCR is live on Base; next come the CART Protocol on mainnet and trading on QuickSwap.",
     "sections": [
      {
       "id": "top",
@@ -1464,20 +1529,26 @@
        {
         "when": "2026",
         "state": "done",
-        "title": "Carrot protocol built and tested",
+        "title": "CART Protocol built and tested",
         "body": "Contracts, governance and the indexer, tested on testnet."
        },
        {
         "when": "Nov 2026",
-        "state": "now",
+        "state": "done",
         "title": "The new Tracer site",
         "body": "One place for the token, governance and the ecosystem."
        },
        {
-        "when": "TBC",
-        "state": "next",
-        "title": "TRCR airdrop on Base",
-        "body": "Distribution from the five Safes."
+        "when": "16 Dec 2026",
+        "state": "done",
+        "title": "TRCR on Base",
+        "body": "Minted once on Base and airdropped 1 for 1 to holders on Arbitrum."
+       },
+       {
+        "when": "17 Dec 2026",
+        "state": "now",
+        "title": "CART Protocol on mainnet",
+        "body": "The first CARTs, from Puro.earth certificates: created, sold by the gram, resold and retired."
        },
        {
         "when": "TBC",
@@ -1488,14 +1559,8 @@
        {
         "when": "TBC",
         "state": "next",
-        "title": "Carrot protocol on mainnet",
-        "body": "Governance, issuance and retirement live on Base."
-       },
-       {
-        "when": "TBC",
-        "state": "next",
-        "title": "Marketplace on Carbon Pioneers",
-        "body": "Buy CRRT from endorsed projects."
+        "title": "Marketplace and CART-scan on Carbon Pioneers",
+        "body": "Buy certified carbon removal by the gram, and check every gram against its registry."
        },
        {
         "when": "TBC",
@@ -1529,7 +1594,7 @@
       "eyebrow": "About",
       "title": "Built to make carbon removal traceable.",
       "lede": [
-       "Climate action needs carbon removal people can trust. Tracer puts every tonne on a public line, from the project that removed it to the moment it is retired."
+       "Climate action needs carbon removal people can trust. Tracer puts every ton on a public line, from the project that removed it to the moment it is retired."
       ]
      },
      {
@@ -1593,7 +1658,7 @@
    },
    "faq": {
     "title": "FAQ · Tracer",
-    "description": "Answers about TRCR, the airdrop, governance, Base and the Carrot ecosystem.",
+    "description": "Answers about TRCR, the airdrop, governance, Base and the CART Protocol.",
     "sections": [
      {
       "id": "top",

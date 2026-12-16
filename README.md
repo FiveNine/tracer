@@ -1,7 +1,7 @@
 # Tracer website: Concept A, "The Trace"
 
 One line of light draws the Tracer wordmark, then re-routes itself into each section's diagram: the RWA route,
-the five Safes, the governance loop, Base blocks, the ecosystem hub and the roadmap. Tracy draws in at the FAQ.
+the Safes, the governance loop, Base blocks, the ecosystem hub and the roadmap. Tracy draws in at the FAQ.
 A dot-grid field in depth gives light immersion without heavy 3D.
 
 Structure and homepage plan: `../tracer-website/STRUCTURE.md` and `HOMEPAGE.md`.
@@ -27,8 +27,16 @@ node tools/build-studio.mjs tracer        # -> dist/tracer/ (fonts need: pip ins
 
 Then copy `dist/tracer/` to `site/` here.
 
+## Supplied (live since 16 Dec 2026)
+
+TRCR on Base `0x059960D9Cd3cEE9d54Ba8A602D6Ed42b5773B73B` · supply 12,500,000,000 (9.35B in 31 vesting contracts, 1.86B in
+four Safes) · four Safe addresses and balances at launch (Early backers sits in the Treasury Safe) · airdrop details
+(Arbitrum One block 533,896,831, 1 for 1, no claim) · roadmap dates for TRCR on Base and CART mainnet (17 Dec 2026).
+
+Terminology follows the CART launch memo (12 Dec 2026): CART Protocol, CART, CART Creation, CART Market, CART Retirement
+Record, Future CART, Authenticators, CART-scan.
+
 ## Still to supply (shown as "to be confirmed" on the site)
 
-Contract address · supply confirmation and Safe allocations · five Safe addresses · airdrop details · QuickSwap
-referral link · governance parameters and voting UI · Tracy embed · roadmap dates · team profiles · Carbon Pioneers URL
-· Impressum details.
+QuickSwap referral link · governance parameters and voting UI · Tracy embed · remaining roadmap dates · team profiles ·
+Carbon Pioneers URL · contact email · Impressum details · legal review of privacy and risk pages.

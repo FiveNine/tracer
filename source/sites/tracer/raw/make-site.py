@@ -102,8 +102,8 @@ def page(title, description, shapes, sections, tags=(), art=()):
 
 
 TL_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8']
-TL_LABELS = ['Testnet', 'Website', 'Airdrop', 'QuickSwap', 'Mainnet', 'Marketplace', 'Impact Scan', 'Academy']
-SAFES = [('f1', 'Foundation', 'up'), ('f2', 'Team & advisors', 'down'), ('f3', 'Ecosystem', 'down'), ('f4', 'Treasury', 'down'), ('f5', 'Early backers', 'up')]
+TL_LABELS = ['Testnet', 'Website', 'TRCR on Base', 'CART mainnet', 'QuickSwap', 'Marketplace', 'Impact Scan', 'Academy']
+SAFES = [('f1', 'Foundation', 'up'), ('f2', 'Team & advisors', 'down'), ('f3', 'Ecosystem', 'down'), ('f4', 'Treasury', 'up')]   # Early backers is held in the Treasury Safe
 
 
 def tags_ring(k):
@@ -111,7 +111,7 @@ def tags_ring(k):
 
 
 def tags_route(k):
-    return [{'id': 's1', 'k': k, 'label': '01 Project', 'pos': 'up'}, {'id': 's2', 'k': k, 'label': '02 CRRT', 'pos': 'up'}, {'id': 's3', 'k': k, 'label': '03 Market', 'pos': 'up'}, {'id': 's4', 'k': k, 'label': '04 Rabbit', 'pos': 'down'}]
+    return [{'id': 's1', 'k': k, 'label': '01 Project', 'pos': 'up'}, {'id': 's2', 'k': k, 'label': '02 CART', 'pos': 'up'}, {'id': 's3', 'k': k, 'label': '03 Market', 'pos': 'up'}, {'id': 's4', 'k': k, 'label': '04 Retired', 'pos': 'down'}]
 
 
 def tags_loop(k):
@@ -119,7 +119,7 @@ def tags_loop(k):
 
 
 def tags_hub(k):
-    return [{'id': 'e1', 'k': k, 'label': 'Marketplace', 'pos': 'up'}, {'id': 'e2', 'k': k, 'label': 'Impact Scan', 'pos': 'up'}, {'id': 'e3', 'k': k, 'label': 'Academy', 'pos': 'down'}, {'id': 'e4', 'k': k, 'label': 'News', 'pos': 'down'}, {'id': 'hub', 'k': k, 'label': 'Carrot', 'pos': 'mid'}]
+    return [{'id': 'e1', 'k': k, 'label': 'Marketplace', 'pos': 'up'}, {'id': 'e2', 'k': k, 'label': 'Impact Scan', 'pos': 'up'}, {'id': 'e3', 'k': k, 'label': 'Academy', 'pos': 'down'}, {'id': 'e4', 'k': k, 'label': 'News', 'pos': 'down'}, {'id': 'hub', 'k': k, 'label': 'CART', 'pos': 'mid'}]
 
 
 def tags_timeline(k):
@@ -131,7 +131,7 @@ PLACES = [
                  'credit': 'Photo: Priyaflorenceshah, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Mangrove_forests_of_Mumbai.jpg)'},
                 {'title': 'Reforestation', 'img': 'photos/forest-portal.webp', 'body': 'Trees planted on cleared land draw carbon down as they grow.',
                  'credit': 'Photo: Sidoine Mbogni, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_de_la_for%C3%AAt_tropicale_%C3%A0_Bodiman,_Yabassi,_Cameroun.jpg)'},
-                {'title': 'Enhanced weathering', 'img': 'photos/basalt-portal.webp', 'body': 'Crushed basalt spread on fields binds CO₂ into stable minerals as it weathers.',
+                {'title': 'Enhanced rock weathering', 'img': 'photos/basalt-portal.webp', 'body': 'Crushed basalt spread on fields binds CO₂ into stable minerals as it weathers.',
                  'credit': 'Photo: Andy Waddington, [CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Basalt_columns,_west_coast_of_Kerrera_-_geograph.org.uk_-_1754060.jpg)'},
                 {'title': 'Biochar', 'img': 'photos/biochar-portal.webp', 'body': 'Plant waste heated without oxygen becomes a stable char that holds carbon in soil for centuries.',
                  'credit': 'Photo: Tim Brunauer / GIZ, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Charged_and_inoculated_biochar_ready_for_soil_application.jpg)'}]
@@ -144,48 +144,48 @@ pages, xpages = {}, {}
 shapes = ['word', 'streak',   # the streak is the dock's (app.js dock()): next to the word, so they morph straight into each other
           {'kind': 'tracyArt', 'fill': 'tracyFill', 'drawIn': '#faq'}, 'mark']
 pages['index'], xpages['index'] = page(
-    'Tracer: carbon removal, traced on-chain', 'Tracer is a real-world asset project on Base. TRCR holders govern the Carrot protocol, where verified carbon removal is issued, traded and retired on-chain.',
+    'Tracer: carbon removal, traced onchain', 'Tracer is a real-world asset project on Base. TRCR holders govern the CART Protocol, where certified carbon removal is created, traded and retired onchain.',
     shapes, [
         sec('hero', 'hero', 'blue', 'hero', 0, full=True, title='Leave No Trace.',
-            lede=['Tracer turns verified carbon removal into an on-chain asset on Base, and retires it for good. TRCR holders run it.'],
+            lede=['Tracer turns certified carbon removal into an onchain asset on Base, and retires it for good. TRCR holders run it.'],
             ctas=[{'label': 'Buy TRCR', 'href': '@buy'}, {'label': 'Learn about TRCR', 'href': 'token', 'ghost': True}], stageBox=True),
-        # the Carrot machine (scene/factory.js); the world turns to paper only once its stage covers the screen
-        sec('machine', 'factory', 'paper', 'hidden', 2, _hold=.97, _shift='0vh', eyebrow='The Carrot ecosystem', title='How a tonne of carbon becomes a token.',
-            model='models/rabbit.glb', items=[
-                {'title': 'Removal projects', 'sign': 'Removal projects', 'body': 'Forests, mangroves, biochar and crushed basalt pull CO₂ out of the air. Every tonne removed is measured.'},
-                {'title': 'Endorsed', 'sign': 'Endorsed', 'body': 'An Endorser admitted by the DAO checks the project and stamps each tonne, once. No tonne is counted twice.'},
-                {'title': 'Minted as CRRT, on Base', 'sign': 'Minted as CRRT', 'body': 'The endorsed tonne becomes 1,000,000 CRRT: one token for every gram, each one traceable to its tonne.'},
-                {'title': 'Sold on the marketplace', 'sign': 'Marketplace', 'body': 'Projects list CRRT at a fixed price, paid in admitted stablecoins. No protocol fees.'},
-                {'title': 'Retired in a Rabbit', 'sign': 'Retired in a Rabbit', 'body': 'Send CRRT into a Rabbit and it is retired for good, with the beneficiary on public record.'},
-                {'title': 'Run by TRCR holders', 'sign': 'Run by TRCR holders', 'body': 'TRCR holders vote on who may endorse, what the market accepts and how it runs. The Timelock carries it out.'}]),
-        sec('projects', 'portal', 'paper', 'hidden', 2, full=True, eyebrow='Real-world assets', title='Every tonne has a place.',
-            lede=['Each CRRT comes from a real removal project you can look into: where it is, who endorsed it, how much has been issued and how much is retired.'],
+        # the CART machine (scene/factory.js); the world turns to paper only once its stage covers the screen
+        sec('machine', 'factory', 'paper', 'hidden', 2, _hold=.97, _shift='0vh', eyebrow='The CART Protocol', title='How a ton of carbon removal becomes a token.',
+            items=[
+                {'title': 'Removal projects', 'sign': 'Removal projects', 'body': 'Biochar, enhanced rock weathering and other removal projects take CO₂ out of the air. A registry certifies every metric ton removed.'},
+                {'title': 'Authenticated', 'sign': 'Authenticated', 'body': 'A registry admitted by the DAO as Authenticator, starting with Puro.earth, vouches for each ton. One registry credit, one onchain copy, never two.'},
+                {'title': 'Created as CART', 'sign': 'CART Creation', 'body': 'Each certified ton becomes one CART of 1,000,000 grams. It keeps its grade, type of removal and registry link through every split and transfer.'},
+                {'title': 'Sold on CART Market', 'sign': 'CART Market', 'body': 'Companies and consumers buy grams and resell them to each other. Payment settles onchain or outside the chain. Zero protocol fees.'},
+                {'title': 'Retired, on record', 'sign': 'CART Retirement Record', 'body': 'Retire as little as one gram. Each retirement creates a CART Retirement Record, with the buyer as beneficiary.'},
+                {'title': 'Run by TRCR holders', 'sign': 'Run by TRCR holders', 'body': 'TRCR holders vote on which registries may authenticate, how CART Market runs and every upgrade. The Timelock carries it out.'}]),
+        sec('projects', 'portal', 'paper', 'hidden', 2, full=True, eyebrow='Real-world assets', title='Every ton has a place.',
+            lede=['Every CART keeps the grade, type of removal and registry of the ton behind it. Anyone can check a gram against the registry.'],
             items=PLACES,
             ctas=[{'label': 'Explore the ecosystem', 'href': 'ecosystem', 'ghost': True}],
-            note='The kinds of removal behind CRRT. Endorsed projects are listed on the marketplace at launch.'),
+            note='Kinds of carbon removal. Each CART records its type of removal and its grade.'),
         sec('token', 'coin', 'paper', 'hidden', 2, full=True, eyebrow='The token', title='What is TRCR?',
-            lede=['The governance token of the Carrot protocol, on Base. Hold it, delegate it, vote with it.'],
+            lede=['The governance token of the CART Protocol, on Base. Hold it, delegate it, vote with it.'],
             items=[{'title': 'Vote on the protocol', 'tag': 'Governance', 'href': 'governance'},
                    {'title': 'Delegate your votes', 'tag': 'Guide', 'href': 'governance#how'},
-                   {'title': 'Get it in the airdrop', 'tag': 'Next', 'href': 'token#airdrop'},
+                   {'title': 'The airdrop from Arbitrum', 'tag': 'Done', 'href': 'token#airdrop'},
                    {'title': 'Buy on QuickSwap', 'tag': 'At launch', 'href': '@buy'}],
             facts=[{'k': 'Network', 'v': 'Base'}, {'k': 'Supply', 'v': '12.5B'}, {'k': 'Minting', 'v': 'Never'}], chip=True),
         sec('governance', 'timelock', 'paper', 'hidden', 2, full=True, eyebrow='Governance', title='Hold. Delegate. Vote. _Wait._ Execute.', items=[
             {'title': 'Hold TRCR', 'body': 'Your tokens are your voting weight.'},
             {'title': 'Delegate', 'body': 'To yourself or someone you trust. Votes only count once delegated.'},
-            {'title': 'Vote or propose', 'body': 'On Endorsers, payment tokens, the marketplace and upgrades.'},
-            {'title': 'The Timelock executes', 'body': 'A passed proposal waits in public before it runs on-chain. No back door.'}],
-            dial={'label': 'Timelock · example proposal', 'caption': 'until it can run on-chain', 'secs': 101520, 'total': 172800},
+            {'title': 'Vote or propose', 'body': 'On Authenticators, payment tokens, CART Market and upgrades.'},
+            {'title': 'The Timelock executes', 'body': 'A passed proposal waits in public before it runs onchain. No back door.'}],
+            dial={'label': 'Timelock · example proposal', 'caption': 'until it can run onchain', 'secs': 101520, 'total': 172800},
             ctas=[{'label': 'How governance works', 'href': 'governance', 'ghost': True}]),
         sec('base', 'cta', 'paper', 'hidden', 2, eyebrow='Built on Base', title='Ethereum security, at cents a move.', lede=['Base is an Ethereum layer 2 incubated by Coinbase. New to it? The guide takes you from no wallet to holding TRCR in six steps.'],
             items=[], ctas=[{'label': 'How to Base', 'href': 'base'}]),
         sec('ecosystem', 'cards', 'paper', 'hidden', 2, eyebrow='Ecosystem', title='Where to go next.', items=[
-            {'title': 'Marketplace', 'body': 'Buy CRRT from endorsed projects.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
+            {'title': 'Marketplace', 'body': 'Buy certified carbon removal by the gram.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
             {'title': 'Carbon Impact Scan', 'body': 'Find your footprint, then remove it.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
             {'title': 'Academy', 'body': 'Courses on buying carbon removal.', 'status': 'Later', 'href': '@carbonPioneers'},
             {'title': 'News', 'body': 'Carbon removal news and market insight.', 'status': 'Live', 'href': '@carbonPioneers'}],
             note='These live on Carbon Pioneers, the carbon side of the project.'),
-        sec('roadmap', 'cta', 'paper', 'hidden', 2, eyebrow='Roadmap', title='Built, tested, and next up.', lede=['The protocol is built and tested on testnet. Next: the airdrop, the QuickSwap launch and mainnet on Base.'], items=[],
+        sec('roadmap', 'cta', 'paper', 'hidden', 2, eyebrow='Roadmap', title='Built, tested, and next up.', lede=['TRCR is live on Base. Next: the CART Protocol on mainnet, with the first CARTs from Puro.earth, and trading on QuickSwap.'], items=[],
             ctas=[{'label': 'See the roadmap', 'href': 'roadmap', 'ghost': True}]),
         sec('faq', 'faq', 'paper', 'right', 2, full=True, eyebrow='FAQ · Ask Tracy', title='Questions? Ask Tracy.',
             lede=['Tracy is Tracer\'s guide, in the corner of every page. The questions people ask most are right here.'], limit=5, askTracy=True,
@@ -197,20 +197,20 @@ pages['index'], xpages['index'] = page(
 # ---------------------------------------------------------------- token
 shapes = ['mark']   # the line is the homepage's; here it stays out of sight
 pages['token'], xpages['token'] = page(
-    'TRCR token: contract, airdrop, how to buy · Tracer', 'The official TRCR guide: contract address, how to buy on QuickSwap, the airdrop on Base and the five Safes that hold the supply.',
+    'TRCR token: contract, airdrop, how to buy · Tracer', 'The official TRCR guide: contract address, how to buy on QuickSwap, the airdrop from Arbitrum and where the supply sits.',
     shapes, [
         sec('top', 'coin', 'paper', 'hidden', 0, full=True, h1=True, eyebrow='TRCR token', title='Everything about TRCR, in one place.',
             lede=['The contract, how to buy, the airdrop and where every token sits. If someone sent you here with a question, the answer is on this page.'],
             items=[{'title': 'The contract and key facts', 'tag': 'Facts', 'href': '#contract'}, {'title': 'Buy TRCR in five steps', 'tag': 'How to buy', 'href': '#buy'},
-                   {'title': 'The airdrop on Base', 'tag': 'Airdrop', 'href': '#airdrop'}, {'title': 'Where every token sits', 'tag': 'Five Safes', 'href': '#distribution'}],
+                   {'title': 'The airdrop from Arbitrum', 'tag': 'Airdrop', 'href': '#airdrop'}, {'title': 'Where every token sits', 'tag': 'Distribution', 'href': '#distribution'}],
             facts=[{'k': 'Network', 'v': 'Base'}, {'k': 'Supply', 'v': '12.5B'}, {'k': 'Minting', 'v': 'Never'}], chip=True),
         sec('contract', 'facts', 'paper', 'hidden', 0, eyebrow='Key facts', title='The token, in numbers.', wallet=True, items=[
             {'k': 'Contract', 'contract': True},
             {'k': 'Network', 'v': 'Base', 'note': 'Ethereum layer 2'},
             {'k': 'Name · symbol', 'v': 'Tracer · TRCR'},
             {'k': 'Decimals', 'v': '18'},
-            {'k': 'Total supply', 'v': '12,500,000,000', 'note': TBC},
-            {'k': 'Minting', 'v': 'None after genesis', 'note': 'The whole supply was minted once. There is no mint function.'},
+            {'k': 'Total supply', 'v': '12,500,000,000', 'note': 'Minted once, on 16 December 2026'},
+            {'k': 'Minting', 'v': 'None after genesis', 'note': 'The whole supply was minted once. There is no mint function, and the contract has no owner.'},
             {'k': 'Burning', 'v': 'Supply only goes down', 'note': 'Holders can burn their own TRCR.'},
             {'k': 'Voting', 'v': 'Delegate to vote', 'note': 'Votes count once delegated, even to yourself.'}]),
         sec('buy', 'steps', 'paper', 'hidden', 0, eyebrow='How to buy', title='Buy TRCR in five steps.', items=[
@@ -221,45 +221,46 @@ pages['token'], xpages['token'] = page(
             {'title': 'Swap and add TRCR', 'body': 'Confirm the swap, then add TRCR to your wallet with the button above.'}],
             ctas=[{'label': 'Buy on QuickSwap', 'href': '@buy'}, {'label': 'New to Base? Start here', 'href': 'base', 'ghost': True}]),
         sec('airdrop', 'prose', 'paper', 'hidden', 0, full=True, eyebrow='Airdrop', title='The TRCR airdrop on Base.', body=[
-            'Everything about the drop is published here first.',
-            {'list': ['Who is eligible: ' + TBC, 'Snapshot: ' + TBC, 'How tokens arrive: ' + TBC, 'When: ' + TBC]},
-            '**We will never DM you first, ask for your seed phrase or send you to another site to claim.** The only official contract is the one on this page.']),
-        sec('distribution', 'ledger', 'paper', 'hidden', 0, eyebrow='Distribution', title='Nothing hidden.', lede=['Every TRCR was minted once, at genesis. Everything outside circulation sits in five multisig Safes on Base, open for anyone to check.'],
-            metrics=[{'k': 'Total supply', 'v': '12.5B', 'note': 'TRCR on Base ' + TBC}, {'k': 'Minted since genesis', 'v': '0', 'accent': True, 'note': 'There is no mint function'},
-                     {'k': 'Held in', 'v': '5 Safes', 'note': 'Multisigs, listed below'}, {'k': 'Burns', 'v': 'Only down', 'note': 'Holders can burn their own'}],
-            note='Allocations per Safe are published with the addresses at launch.', items=[
-            {'name': 'Tracer Foundation', 'purpose': 'Long-term stewardship of the project.'},
-            {'name': 'Team & advisors', 'purpose': 'The people building Tracer.'},
-            {'name': 'Ecosystem', 'purpose': 'Grants, partners and growth.'},
-            {'name': 'Treasury', 'purpose': 'Run by the DAO.'},
-            {'name': 'Early backers', 'purpose': 'Those who supported Tracer early.'}]),
+            'TRCR moved from Arbitrum One to Base. Holders received the same balance on Base, with nothing to claim.',
+            {'list': ['Who: every TRCR holder on Arbitrum One at the snapshot.', 'Snapshot: Arbitrum One block 533,896,831, 16 December 2026, 16:44 UTC.',
+                      'How tokens arrived: sent to the same address on Base, 1 for 1. Vesting positions continue in new vesting contracts on Base.', 'When: 16 December 2026. The airdrop is complete.']},
+            'TRCR on Arbitrum is no longer the official token. The only official contract is the one on this page.',
+            '**We will never DM you first, ask for your seed phrase or send you to another site to claim.** There is nothing to claim.']),
+        sec('distribution', 'ledger', 'paper', 'hidden', 0, eyebrow='Distribution', title='Nothing hidden.', lede=['Every TRCR was minted once, on Base. Most of the supply is locked in vesting contracts; the rest sits in four multisig Safes or with holders. All of it is open for anyone to check.'],
+            metrics=[{'k': 'Total supply', 'v': '12.5B', 'note': 'TRCR on Base, minted 16 Dec 2026'}, {'k': 'Minted since genesis', 'v': '0', 'accent': True, 'note': 'There is no mint function'},
+                     {'k': 'In vesting', 'v': '9.35B', 'note': '31 vesting contracts, on their original schedules'}, {'k': 'In Safes', 'v': '1.86B', 'note': 'Four 2-of-5 multisigs, listed below'}],
+            note='Safe balances as at launch, 16 December 2026. The Early backers allocation is held in the Treasury Safe. Follow the links for live balances.', items=[
+            {'name': 'Tracer Foundation', 'purpose': 'Long-term stewardship of the project.', 'amount': '157.9M TRCR', 'address': '0x0d53fFaD7894dbec7E84c5b99DD338fefe607374'},
+            {'name': 'Team & advisors', 'purpose': 'The people building Tracer.', 'amount': '110.2M TRCR', 'address': '0x17D39151d942F92cB91dfaE459628c5D399d20b7'},
+            {'name': 'Ecosystem', 'purpose': 'Grants, partners and growth.', 'amount': '462.2M TRCR', 'address': '0x3AcD4FaB3b8E1f96A1E1d66A618Cfc7868d9Acd0'},
+            {'name': 'Treasury', 'purpose': 'Run by the DAO, with the Early backers allocation.', 'amount': '1.13B TRCR', 'address': '0xaC002Fd37691F41E25a5A957f313555285939153'}]),
         sec('faq', 'faq', 'paper', 'hidden', 0, eyebrow='Token FAQ', title='Token questions.', groups=['Token', 'Airdrop'], askTracy=True),
     ])
 
 # ---------------------------------------------------------------- governance
 shapes = ['mark']   # the line is the homepage's; here it stays out of sight
 pages['governance'], xpages['governance'] = page(
-    'Governance: how the Tracer DAO works · Tracer', 'TRCR holders govern the Carrot protocol through an on-chain Governor and Timelock. What the DAO decides and how to take part.',
+    'Governance: how the Tracer DAO works · Tracer', 'TRCR holders govern the CART Protocol through an onchain Governor and Timelock. What the DAO decides and how to take part.',
     shapes, [
         sec('top', 'timelock', 'paper', 'hidden', 0, full=True, h1=True, eyebrow='Governance', title='Hold. Delegate. Vote. _Wait._ Execute.',
-            lede=['TRCR holders steer the Carrot protocol through an on-chain Governor and Timelock. No admin keys, no back door: if it changes, it was voted.'],
+            lede=['TRCR holders steer the CART Protocol through an onchain Governor and Timelock. No admin keys, no back door: if it changes, it was voted.'],
             items=[{'title': 'Hold TRCR', 'body': 'On Base, in your own wallet.'},
                    {'title': 'Delegate', 'body': 'A one-time transaction. Delegate to yourself to vote yourself.'},
                    {'title': 'Vote or propose', 'body': 'Vote on live proposals; above the threshold, make your own.'},
                    {'title': 'The Timelock executes', 'body': 'Passed proposals queue, wait out the delay in public, then run.'}],
-            dial={'label': 'Timelock · example proposal', 'caption': 'until it can run on-chain', 'secs': 101520, 'total': 172800},
+            dial={'label': 'Timelock · example proposal', 'caption': 'until it can run onchain', 'secs': 101520, 'total': 172800},
             ctas=[{'label': 'Get TRCR', 'href': 'token'}, {'label': 'The parameters', 'href': '#params', 'ghost': True}]),
         sec('decides', 'steps', 'paper', 'hidden', 0, eyebrow='What the DAO decides', title='The rules of the market are a vote.', items=[
-            {'title': 'Endorsers', 'body': 'Who may license carbon removal projects and endorse their credits, and who loses that right.'},
-            {'title': 'Payment tokens', 'body': 'Which stablecoins the marketplace and campaigns accept.'},
-            {'title': 'The marketplace', 'body': 'Listing currency, and closing or reopening project shops.'},
+            {'title': 'Authenticators', 'body': 'Which registries may authenticate carbon removal for CART, starting with Puro.earth, and who loses that license.'},
+            {'title': 'Payment tokens', 'body': 'Which stablecoins CART Market and Future CART accept.'},
+            {'title': 'CART Market', 'body': 'Listing currency, and closing or reopening shops.'},
             {'title': 'Safety switches', 'body': 'Pausing specific functions if something goes wrong.'},
             {'title': 'Upgrades', 'body': 'Every contract upgrade passes through a vote and the Timelock.'},
-            {'title': 'Seed transfers', 'body': 'Whether pre-funding entitlements may change hands.'}]),
+            {'title': 'Future CART', 'body': 'Whether forward-financing entitlements may change hands.'}]),
         sec('params', 'params', 'paper', 'hidden', 0, eyebrow='Parameters', title='The numbers behind a vote.', rows=[
             ['Voting token', 'TRCR (ERC20Votes, snapshot at proposal)'], ['Proposal threshold', TBC], ['Quorum', TBC], ['Voting delay', TBC],
             ['Voting period', TBC], ['Timelock delay', TBC], ['Where to vote', TBC]],
-            note='Values are set for Base when the protocol launches on mainnet.'),
+            note='Values are set for Base when the CART Protocol launches on mainnet.'),
         sec('faq', 'faq', 'paper', 'hidden', 0, eyebrow='Governance FAQ', title='Governance questions.', groups=['Governance'], askTracy=True),
     ])
 
@@ -292,43 +293,44 @@ pages['base'], xpages['base'] = page(
 # ---------------------------------------------------------------- ecosystem
 shapes = ['mark']   # the line is the homepage's; here it stays out of sight
 pages['ecosystem'], xpages['ecosystem'] = page(
-    'Ecosystem: the Carrot protocol and where to go next · Tracer', 'How the Carrot protocol turns verified carbon removal into an on-chain asset, and where to find the marketplace, the Carbon Impact Scan, the academy and the news.',
+    'Ecosystem: the CART Protocol and where to go next · Tracer', 'How the CART Protocol turns certified carbon removal into an onchain asset, and where to find the marketplace, CART-scan, the Carbon Impact Scan, the academy and the news.',
     shapes, [
         sec('top', 'portal', 'paper', 'hidden', 0, full=True, h1=True, eyebrow='Ecosystem', title='One protocol. Real carbon. Many ways in.',
-            lede=['Tracer governs the Carrot protocol. The carbon side of the project, from news to the marketplace, lives on Carbon Pioneers.'],
+            lede=['Tracer governs the CART Protocol. The carbon side of the project, from news to the marketplace and CART-scan, lives on Carbon Pioneers.'],
             items=PLACES, ctas=[{'label': 'Where to go', 'href': '#gateways', 'ghost': True}]),
-        sec('why', 'prose', 'paper', 'hidden', 0, eyebrow='The RWA idea', title='Why carbon removal belongs on-chain.', body=[
-            'Carbon credits have a trust problem: the same tonne can be counted twice, and retirements are hard to check.',
-            'On the Carrot protocol each credit is endorsed once, issued as CRRT down to the gram and retired in public. **Anyone can follow a tonne from the project that removed it to the Rabbit that retired it.**']),
-        sec('how', 'steps', 'paper', 'hidden', 0, full=True, eyebrow='How it works', title='Five parts, one market.', items=[
-            {'title': 'Endorsers', 'body': 'Admitted by the DAO. They license projects and endorse each credit once.'},
-            {'title': 'CRRT', 'body': 'The carbon asset. One slice is one gram; a million slices is a tonne.'},
-            {'title': 'Seed campaigns', 'body': 'Back a project before delivery and receive its CRRT as it is issued.'},
-            {'title': 'Marketplace', 'body': 'Fixed-price listings, paid in one transaction, with no protocol fees.'},
-            {'title': 'Rabbits', 'body': 'Retirement containers. CRRT sent in is retired for good.'}]),
+        sec('why', 'prose', 'paper', 'hidden', 0, eyebrow='The RWA idea', title='Why carbon removal belongs onchain.', body=[
+            'Carbon credits have a trust problem: the same ton can be counted twice, and retirements are hard to check.',
+            'On the CART Protocol each registry credit gets one onchain copy, never two: a CART of 1,000,000 grams that keeps its grade, type of removal and registry link. **Anyone can follow a ton from the registry that certified it to the CART Retirement Record that retired it.**']),
+        sec('how', 'steps', 'paper', 'hidden', 0, full=True, eyebrow='How it works', title='Four contracts. Real registries.', items=[
+            {'title': 'CART Creation', 'body': 'Authentication, licensing, issuance and fractionalization. One certified ton becomes one CART of 1,000,000 grams.'},
+            {'title': 'CART Market', 'body': 'Transfer of ownership and settlement, by the gram. Payment can also be made outside the chain.'},
+            {'title': 'CART Retirement Record', 'body': 'The permanent record of each retirement, down to one gram, with the beneficiary named.'},
+            {'title': 'Future CART', 'body': 'Forward financing of carbon removal projects. Comes after the launch.'},
+            {'title': 'Authenticators', 'body': 'Registries admitted by the DAO, starting with Puro.earth. Open source, zero protocol fees.'}]),
         sec('gateways', 'cards', 'paper', 'hidden', 0, full=True, eyebrow='Where to go', title='Pick your way in.', items=[
-            {'title': 'Marketplace', 'body': 'Buy CRRT from endorsed removal projects.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
-            {'title': 'Carbon Impact Scan', 'body': 'A guided scan of your footprint, then the credits to match.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
+            {'title': 'Marketplace', 'body': 'Buy certified carbon removal by the gram.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
+            {'title': 'CART-scan', 'body': 'Check any gram against its registry: grade, type of removal, held and retired.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
+            {'title': 'Carbon Impact Scan', 'body': 'A guided scan of your footprint, then the removal to match.', 'status': 'Coming soon', 'href': '@carbonPioneers'},
             {'title': 'Academy', 'body': 'Courses and certification for carbon buyers.', 'status': 'Later', 'href': '@carbonPioneers'},
             {'title': 'News', 'body': 'Carbon removal news and market insight.', 'status': 'Live', 'href': '@carbonPioneers'}],
-            note='Protocol stats (tonnes issued and retired, active projects) go live here after mainnet.'),
+            note='Protocol stats (tons created and retired, grades and types of removal) go live here after mainnet.'),
         sec('faq', 'faq', 'paper', 'hidden', 0, eyebrow='Ecosystem FAQ', title='Ecosystem questions.', groups=['Ecosystem'], askTracy=True),
     ])
 
 # ---------------------------------------------------------------- roadmap
 shapes = ['mark']   # the line is the homepage's; here it stays out of sight
 pages['roadmap'], xpages['roadmap'] = page(
-    'Roadmap · Tracer', 'Where Tracer is: the protocol is built and tested; next come the TRCR airdrop, the QuickSwap launch and mainnet on Base.',
+    'Roadmap · Tracer', 'Where Tracer is: TRCR is live on Base; next come the CART Protocol on mainnet and trading on QuickSwap.',
     shapes, [
         sec('top', 'dots', 'paper', 'hidden', 0, full=True, glyph='→', eyebrow='Roadmap', title='Where Tracer is heading.', lede=['What is done, what is happening now and what comes next. Dates are added as they are fixed.'],
             ctas=[{'label': 'See the milestones', 'href': '#plan'}]),
         sec('plan', 'timeline', 'paper', 'hidden', 0, eyebrow='Milestones', title='The plan, in order.', items=[
-            {'when': '2026', 'state': 'done', 'title': 'Carrot protocol built and tested', 'body': 'Contracts, governance and the indexer, tested on testnet.'},
-            {'when': 'Nov 2026', 'state': 'now', 'title': 'The new Tracer site', 'body': 'One place for the token, governance and the ecosystem.'},
-            {'when': 'TBC', 'state': 'next', 'title': 'TRCR airdrop on Base', 'body': 'Distribution from the five Safes.'},
+            {'when': '2026', 'state': 'done', 'title': 'CART Protocol built and tested', 'body': 'Contracts, governance and the indexer, tested on testnet.'},
+            {'when': 'Nov 2026', 'state': 'done', 'title': 'The new Tracer site', 'body': 'One place for the token, governance and the ecosystem.'},
+            {'when': '16 Dec 2026', 'state': 'done', 'title': 'TRCR on Base', 'body': 'Minted once on Base and airdropped 1 for 1 to holders on Arbitrum.'},
+            {'when': '17 Dec 2026', 'state': 'now', 'title': 'CART Protocol on mainnet', 'body': 'The first CARTs, from Puro.earth certificates: created, sold by the gram, resold and retired.'},
             {'when': 'TBC', 'state': 'next', 'title': 'TRCR on QuickSwap', 'body': 'Open trading on Base.'},
-            {'when': 'TBC', 'state': 'next', 'title': 'Carrot protocol on mainnet', 'body': 'Governance, issuance and retirement live on Base.'},
-            {'when': 'TBC', 'state': 'next', 'title': 'Marketplace on Carbon Pioneers', 'body': 'Buy CRRT from endorsed projects.'},
+            {'when': 'TBC', 'state': 'next', 'title': 'Marketplace and CART-scan on Carbon Pioneers', 'body': 'Buy certified carbon removal by the gram, and check every gram against its registry.'},
             {'when': 'TBC', 'state': 'later', 'title': 'Carbon Impact Scan', 'body': 'A guided scan from footprint to removal.'},
             {'when': 'TBC', 'state': 'later', 'title': 'Academy', 'body': 'Courses and certification for carbon buyers.'}]),
     ])
@@ -339,7 +341,7 @@ pages['about'], xpages['about'] = page(
     'About Tracer', 'Why Tracer exists and the team building it.',
     shapes, [
         sec('top', 'dots', 'paper', 'hidden', 0, full=True, img='mark-blue.svg', eyebrow='About', title='Built to make carbon removal traceable.',
-            lede=['Climate action needs carbon removal people can trust. Tracer puts every tonne on a public line, from the project that removed it to the moment it is retired.']),
+            lede=['Climate action needs carbon removal people can trust. Tracer puts every ton on a public line, from the project that removed it to the moment it is retired.']),
         sec('mission', 'prose', 'paper', 'hidden', 0, eyebrow='Mission', title='Why we are building Tracer.', body=[
             'Carbon removal will only scale if buyers can check what they pay for. Tracer makes the market\'s rules public and puts them in the hands of its holders.',
             {'h': 'What we believe'},
@@ -353,7 +355,7 @@ pages['about'], xpages['about'] = page(
 # ---------------------------------------------------------------- faq
 shapes = ['mark']   # the line is the homepage's; here it stays out of sight
 pages['faq'], xpages['faq'] = page(
-    'FAQ · Tracer', 'Answers about TRCR, the airdrop, governance, Base and the Carrot ecosystem.',
+    'FAQ · Tracer', 'Answers about TRCR, the airdrop, governance, Base and the CART Protocol.',
     shapes, [
         sec('top', 'dots', 'paper', 'hidden', 0, compact=True, glyph='?', eyebrow='FAQ', title='Questions, answered.', lede=['Search below, or ask Tracy in the corner.']),
         sec('all', 'faq', 'paper', 'hidden', 0, title='', search=True, grouped=True, askTracy=True),
@@ -399,33 +401,37 @@ pages['disclaimer'], xpages['disclaimer'] = page('Risk disclaimer · Tracer', 'I
 
 # ---------------------------------------------------------------- shared content
 faq = [
-    ('Token', 'What is TRCR?', ['TRCR is Tracer\'s governance token on Base. Holders use it to propose and vote on how the Carrot protocol runs.'], ['token', 'trcr']),
-    ('Token', 'What is the official contract address?', ['It is published on the [token page](token.html#contract) at launch, and nowhere else. Always check it before you buy.'], ['contract', 'address', 'ca']),
+    ('Token', 'What is TRCR?', ['TRCR is Tracer\'s governance token on Base. Holders use it to propose and vote on how the CART Protocol runs.'], ['token', 'trcr']),
+    ('Token', 'What is the official contract address?', ['0x059960D9Cd3cEE9d54Ba8A602D6Ed42b5773B73B, on Base. It is always on the [token page](token.html#contract). Check it before you buy.'], ['contract', 'address', 'ca']),
     ('Token', 'Where can I buy TRCR?', ['On QuickSwap, on Base. Use the link on our [token page](token.html#buy) so you land on the official pair.'], ['buy', 'quickswap', 'swap', 'purchase']),
-    ('Token', 'What is the total supply?', ['12,500,000,000 TRCR {tbc}, all minted once at genesis. There is no mint function, so supply can never go up; burns can only bring it down.'], ['supply', 'tokenomics', 'mint', 'burn']),
-    ('Token', 'Where are the tokens held?', ['In five Safes: Tracer Foundation, Team & advisors, Ecosystem, Treasury and Early backers. Their addresses are published on the token page.'], ['safe', 'safes', 'distribution', 'allocation', 'wallets']),
+    ('Token', 'What is the total supply?', ['12,500,000,000 TRCR, all minted once on Base on 16 December 2026. There is no mint function, so supply can never go up; burns can only bring it down.'], ['supply', 'tokenomics', 'mint', 'burn']),
+    ('Token', 'Where are the tokens held?', ['Most of the supply is in 31 vesting contracts. The rest is with holders or in four Safes: Tracer Foundation, Team & advisors, Ecosystem and Treasury (which also holds the Early backers allocation). Addresses and balances are on the [token page](token.html#distribution).'], ['safe', 'safes', 'distribution', 'allocation', 'wallets']),
     ('Token', 'Is TRCR an investment?', ['TRCR gives you a vote in the Tracer DAO. It is not a share in a company and promises no return. Crypto assets are volatile; read the [risk disclaimer](disclaimer.html).'], ['invest', 'price', 'profit']),
-    ('Airdrop', 'Who gets the airdrop?', ['Eligibility will be published on the [token page](token.html#airdrop) before the drop {tbc}.'], ['airdrop', 'eligible', 'eligibility']),
-    ('Airdrop', 'Do I need to claim the airdrop?', ['How tokens arrive will be published on the token page {tbc}. We will never ask for your recovery phrase or send you to another site to claim.'], ['claim', 'airdrop']),
+    ('Airdrop', 'Who got the airdrop?', ['Every TRCR holder on Arbitrum One at the snapshot: block 533,896,831, 16 December 2026. Details are on the [token page](token.html#airdrop).'], ['airdrop', 'eligible', 'eligibility', 'snapshot']),
+    ('Airdrop', 'Do I need to claim the airdrop?', ['No. Tokens were sent to the same address on Base, 1 for 1, on 16 December 2026. We will never ask for your recovery phrase or send you to another site to claim.'], ['claim', 'airdrop']),
+    ('Airdrop', 'I held TRCR on Arbitrum. What now?', ['Your balance is on Base at the same address. Add the Base network to your wallet and import the contract from the [token page](token.html#contract). TRCR on Arbitrum is no longer the official token.'], ['arbitrum', 'migration', 'old', 'bridge']),
     ('Airdrop', 'Someone sent me a DM about the airdrop. Is it real?', ['No. The team never sends the first message. Only trust the links on this site.'], ['dm', 'scam', 'message']),
     ('Governance', 'How do I vote?', ['Hold TRCR and delegate your votes, to yourself or someone you trust. Votes only count after delegating. Then vote on live proposals.'], ['vote', 'voting', 'dao']),
     ('Governance', 'Why do I have to delegate to myself?', ['TRCR counts voting power at the moment a proposal is made, and only for delegated tokens. Delegating to yourself is a one-time transaction.'], ['delegate', 'delegation']),
-    ('Governance', 'What can the DAO decide?', ['Which Endorsers may license carbon projects, which stablecoins are accepted, how the marketplace runs, pauses and contract upgrades.'], ['dao', 'decide', 'proposal', 'governance']),
+    ('Governance', 'What can the DAO decide?', ['Which registries may act as Authenticators, which stablecoins are accepted, how CART Market runs, pauses and contract upgrades.'], ['dao', 'decide', 'proposal', 'governance']),
     ('Base', 'What is Base?', ['An Ethereum layer 2 incubated by Coinbase. It settles to Ethereum and keeps fees to cents.'], ['base', 'layer', 'l2', 'network']),
     ('Base', 'Which wallet should I use?', ['Any EVM wallet that supports Base, such as Coinbase Wallet, MetaMask or Rabby. See [How to Base](base.html).'], ['wallet', 'metamask', 'coinbase']),
     ('Base', 'What does a transaction cost?', ['Usually a few cents, paid in ETH on Base.'], ['fee', 'fees', 'gas', 'cost']),
-    ('Ecosystem', 'What is CRRT?', ['The Carrot protocol\'s carbon asset. One slice is one gram of endorsed carbon removal; a million slices is a tonne.'], ['crrt', 'credit', 'carbon']),
-    ('Ecosystem', 'What is a Rabbit?', ['A retirement container. CRRT sent into a Rabbit is retired permanently, with its beneficiary and purpose on record. It can never be taken back out.'], ['rabbit', 'retire', 'retirement', 'offset']),
-    ('Ecosystem', 'Where can I buy carbon credits?', ['On the Carbon Pioneers marketplace, coming soon. The Carbon Impact Scan will guide you from your footprint to the right credits.'], ['marketplace', 'buy', 'credits', 'scan']),
+    ('Ecosystem', 'What is CART?', ['CART (CArbon dioxide Removed Ton) is the onchain copy of one metric ton of CO₂ removal, certified by a registry such as Puro.earth. One CART is 1,000,000 grams, and each gram can be sold, resold or retired on its own.'], ['cart', 'credit', 'carbon', 'gram', 'token']),
+    ('Ecosystem', 'What is a CORC?', ['A CO₂ Removal Certificate, issued by Puro.earth for one metric ton of certified carbon removal. Each CORC becomes exactly one CART, and is not sold or retired anywhere else while that CART exists.'], ['corc', 'puro', 'certificate', 'registry']),
+    ('Ecosystem', 'What is a CART Retirement Record?', ['The permanent onchain record of a retirement, down to one gram, with the buyer as beneficiary. Retired grams can never be used again. When every gram of a CART is retired, the underlying credit is retired at the registry.'], ['retire', 'retirement', 'record', 'offset']),
+    ('Ecosystem', 'What is a grade?', ['How long the carbon stays removed: grade 1 more than 10,000 years, grade 2 more than 1,000, grade 3 more than 100 and grade 4 more than 10. Every CART keeps its grade.'], ['grade', 'durability', 'permanence']),
+    ('Ecosystem', 'How can I check a gram?', ['Every gram will have a proof page on CART-scan, by Carbon Pioneers: its grade, type of removal and registry, and how many grams are held and retired. Anyone can check it against the registry.'], ['cartscan', 'cart-scan', 'check', 'verify', 'proof']),
+    ('Ecosystem', 'Where can I buy carbon removal?', ['On Carbon Pioneers, coming soon, by the gram. The Carbon Impact Scan will guide you from your footprint to the right removal.'], ['marketplace', 'buy', 'credits', 'scan']),
 ]
 
 content = {
     'links': LINKS,
-    'token': {'symbol': 'TRCR', 'name': 'Tracer', 'network': 'Base', 'address': '', 'decimals': 18, 'addressPending': 'Contract published at launch'},
+    'token': {'symbol': 'TRCR', 'name': 'Tracer', 'network': 'Base', 'address': '0x059960D9Cd3cEE9d54Ba8A602D6Ed42b5773B73B', 'decimals': 18, 'addressPending': 'Contract published at launch'},
     'nav': [{'label': 'Token', 'href': 'token'}, {'label': 'Governance', 'href': 'governance'}, {'label': 'Ecosystem', 'href': 'ecosystem'},
             {'label': 'How to Base', 'href': 'base'}, {'label': 'Roadmap', 'href': 'roadmap'}, {'label': 'About', 'href': 'about'}],
     'footer': {
-        'tagline': 'Carbon removal, traced on-chain. A real-world asset project on Base, governed by TRCR holders.',
+        'tagline': 'Carbon removal, traced onchain. A real-world asset project on Base, governed by TRCR holders.',
         'columns': [
             {'title': 'Tracer', 'links': [{'label': 'Token', 'href': 'token'}, {'label': 'Governance', 'href': 'governance'}, {'label': 'Roadmap', 'href': 'roadmap'}, {'label': 'About', 'href': 'about'}]},
             {'title': 'Learn', 'links': [{'label': 'How to Base', 'href': 'base'}, {'label': 'Ecosystem', 'href': 'ecosystem'}, {'label': 'FAQ', 'href': 'faq'}, {'label': 'Docs', 'href': '@docs'}]},
@@ -433,10 +439,10 @@ content = {
             {'title': 'Company', 'links': [{'label': 'Contact', 'href': 'contact'}, {'label': 'Impressum', 'href': 'impressum'}, {'label': 'Privacy', 'href': 'privacy'}, {'label': 'Risk disclaimer', 'href': 'disclaimer'}]}],
         'small': '© 2026 Tracer',
         'risk': 'Crypto assets are volatile and you can lose what you put in. Nothing here is financial advice. [Read the risk disclaimer](disclaimer.html).'},
-    'announce': {'label': 'TRCR airdrop on Base', 'text': 'Details coming soon', 'href': 'token#airdrop'},
+    'announce': {'label': 'TRCR is live on Base', 'text': 'Get the official contract', 'href': 'token#contract'},
     'tracy': {'name': 'Tracy', 'role': 'Tracer guide', 'avatar': 'tracy-face.png', 'hello': 'Hi! Ask me about TRCR',
               'greeting': 'Hi, I\'m Tracy. Ask me about TRCR, the airdrop, governance or Base.',
-              'suggestions': ['What is TRCR?', 'How do I buy TRCR?', 'How do I vote?', 'What is a Rabbit?'],
+              'suggestions': ['What is TRCR?', 'How do I buy TRCR?', 'How do I vote?', 'What is CART?'],
               'placeholder': 'Ask about TRCR, Base, voting…',
               'note': 'Preview: Tracy answers from this site\'s FAQ, in your browser. The full assistant is coming soon.',
               'fallback': 'I don\'t have an answer for that yet. Try the FAQ, or contact the team.'},
@@ -447,7 +453,7 @@ content = {
 
 site = {
     'template': 'trace', 'slug': 'tracer', 'lang': 'en',
-    'meta': {'title': 'Tracer: carbon removal, traced on-chain', 'description': 'Tracer is a real-world asset project on Base. TRCR holders govern the Carrot protocol.', 'noindex': True},
+    'meta': {'title': 'Tracer: carbon removal, traced onchain', 'description': 'Tracer is a real-world asset project on Base. TRCR holders govern the CART Protocol.', 'noindex': True},
     'brand': {'name': 'Tracer', 'wordmark': marks['word'], 'mark': marks['mark'], 'favicon': 'assets/mark-blue.svg'},
     'theme': {'mode': 'light',
               'colors': {'bg': '#0657ff', 'fg': '#ffffff', 'muted': '#4a5675', 'line': 'rgba(11,21,51,.12)', 'accent': '#0657ff', 'accent2': '#d9f1ff', 'surface': '#ffffff',

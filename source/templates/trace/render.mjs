@@ -113,11 +113,11 @@ const KINDS = {
     const ex = (c.links.explorer && c.links.explorer.href) || 'https://basescan.org';
     return `${head(s)}
       <div class="lg-m">${(s.metrics || []).map((m, i) => `<div data-reveal="fade" data-delay="${80 + i * 70}"><span>${esc(m.k)}</span><b${m.accent ? ' class="z"' : ''}>${md(m.v)}</b><p>${md(m.note || '')}</p></div>`).join('')}</div>
-      <div class="lg-panel" data-reveal="fade" data-delay="200">${s.items.map((it, i) => `<div class="lg-r"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(it.name)}</b><span class="lg-p">${md(it.purpose)}</span>
+      <div class="lg-panel" data-reveal="fade" data-delay="200">${s.items.map((it, i) => `<div class="lg-r"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(it.name)}</b><span class="lg-p">${md(it.purpose)}</span>${it.amount ? `<span class="lg-a">${esc(it.amount)}</span>` : ''}
         ${it.address ? `<a href="${esc(ex + '/address/' + it.address)}" target="_blank" rel="noopener"><code>${esc(it.address.slice(0, 6) + '…' + it.address.slice(-4))}</code> Basescan ↗</a>` : '<code>Address published at launch</code>'}</div>`).join('')}</div>
       ${s.note ? `<p class="note">${md(s.note)}</p>` : ''}`;
   },
-  // the Carrot machine: a pinned production line in 3D (scene/factory.js); scrolling walks it station by station
+  // the CART machine: a pinned production line in 3D (scene/factory.js); scrolling walks it station by station
   factory(s, c) {
     const items = s.items.map(it => ({ title: it.title, sign: it.sign, body: it.body }));
     return `<div class="fx" data-fx data-model="assets/${esc(s.model || '')}" data-items="${esc(JSON.stringify(items))}">

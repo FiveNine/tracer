@@ -1,7 +1,7 @@
 /*
- * The Carrot machine: the ecosystem as one production line, in the site's own style (white parts with a fine ink edge,
- * brand blue only where it matters). Six stations on their own pads: removal projects, the Endorser, the Mint on Base,
- * the Marketplace, the Rabbit and the TRCR tower. Crates ride the belts, the stamp presses, grams flow; the section is
+ * The CART machine: the ecosystem as one production line, in the site's own style (white parts with a fine ink edge,
+ * brand blue only where it matters). Six stations on their own pads: removal projects, the Authenticator, CART Creation,
+ * CART Market, the retirement column and the TRCR tower. Crates ride the belts, the stamp presses, grams flow; the section is
  * pinned and scrolling walks the camera from the whole line to each station in turn and back out.
  *
  *   createFactory(app, el)   el: [data-fx] (render.mjs factory), with data-items (the six stations) and data-model
@@ -79,7 +79,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
   // market's trays and drop one by one into the rabbit bank
   const coinTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
     x.fillStyle = BLUE; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#ffffff'; x.lineWidth = 7; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.stroke();
-    x.fillStyle = '#ffffff'; x.font = '700 27px Space Grotesk'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CRRT', 64, 67);
+    x.fillStyle = '#ffffff'; x.font = '700 27px Space Grotesk'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CART', 64, 67);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; })();
   const coinG = new THREE.CylinderGeometry(.15, .15, .045, 32);
   const coinMats = [M('#0446d6', { roughness: .35 }), new THREE.MeshStandardMaterial({ map: coinTex, roughness: .35 }), M(BLUE, { roughness: .35 })];
@@ -144,7 +144,7 @@ const BLUE = '#0657ff', INK = '#0b1533', WHITE = '#ffffff', PAPER = '#eef1f8';
     part(rbox(.05, .9, 1.5, .04), INK, 1.31, 1.1, -.15, g, false);                        // a window on the side facing the line
     { const st = []; for (let s = 0; s < 3; s++) for (let k = 0; k < 5 + s; k++) st.push([ST[2] + 1.38, .42 + s * .0 + k * .05, -.55 + s * .4, 0, Math.PI / 2 * 0]); placed(st.map(([x, y, z]) => [x - .05, .62 + (y - .42), z])); }   // stacks seen through the window
     for (let i = 0; i < 4; i++) part(rbox(1.6, .06, .05, .02), '#c9d1e2', -.2, .7 + i * .22, 1.22, g, false);   // vents on the front
-    { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#0657ff'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#fff'; x.font = '600 54px Space Grotesk'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CRRT', 128, 70);
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#0657ff'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#fff'; x.font = '600 54px Space Grotesk'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CART', 128, 70);
       const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .65), new THREE.MeshBasicMaterial({ map: t })); m.position.set(ST[2] - .2, 1.85, 1.215); scene.add(m); }
     // the tonne leaves as CRRT: three lanes of coins on the next belt
     coinFlow(1.5, 3, [-.25, 0, .25], .38, .45);
