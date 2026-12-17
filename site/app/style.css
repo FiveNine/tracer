@@ -246,10 +246,11 @@ html:has(.top.is-hidden) .announce { transform: translateY(-100%); }
 
 /* footer */
 .foot { position: relative; z-index: 1; padding: 12vh var(--pad) 40px; color: #fff; background: var(--ink); --tx: #fff; --tx2: rgba(255, 255, 255, .62); --rule: rgba(255, 255, 255, .14); --card: rgba(255, 255, 255, .07); --card-b: rgba(255, 255, 255, .16); --btn: #fff; --btn-fg: var(--ink); }
-.foot-top { display: grid; grid-template-columns: auto 1fr auto; gap: 40px; align-items: end; padding-bottom: 48px; border-bottom: 1px solid var(--rule); }
-.foot-mark .wordmark { height: clamp(44px, 6vw, 84px); }
-.foot-lead { display: grid; gap: 18px; justify-items: start; }
-.foot-top p { margin: 0; max-width: 34ch; color: var(--tx2); }
+.foot-top { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: start; padding-bottom: 48px; border-bottom: 1px solid var(--rule); }
+.foot-brand { display: grid; gap: 24px; justify-items: start; }
+.foot-mark { line-height: 0; }
+.foot-mark .wordmark { height: clamp(40px, 5vw, 60px); }
+.foot-top p { margin: 0; max-width: 46ch; color: var(--tx2); }
 .foot-social { display: flex; gap: 10px; list-style: none; margin: 0; padding: 0; }
 .foot-social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--tx); background: var(--card); box-shadow: inset 0 0 0 1px var(--card-b); transition: transform .3s cubic-bezier(.2, .7, .2, 1), background .3s, color .3s, box-shadow .3s; }
 .foot-social a:hover { transform: translateY(-3px); background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px #fff, 0 8px 22px rgba(0, 0, 0, .28); }

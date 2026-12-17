@@ -264,8 +264,11 @@ function footer(site, c) {
   const b = site.brand || {}, f = c.footer;
   return `<footer class="foot" id="footer" data-section="footer" data-tone="blue">
     <div class="foot-top">
-      <a class="foot-mark" href="index.html" aria-label="${esc(b.name)} home">${svgOf(b.wordmark, 'wordmark', b.name)}</a>
-      <div class="foot-lead"><p>${md(f.tagline)}</p>${social(f, c)}</div>
+      <div class="foot-brand">
+        <a class="foot-mark" href="index.html" aria-label="${esc(b.name)} home">${svgOf(b.wordmark, 'wordmark', b.name)}</a>
+        <p>${md(f.tagline)}</p>
+        ${social(f, c)}
+      </div>
       ${contractChip(c, 'foot-chip')}
     </div>
     <div class="foot-cols">${f.columns.map(col => `<div><h4>${esc(col.title)}</h4><ul>${col.links.map(l => { const h = href(l.href, c); return `<li><a href="${esc(h)}"${ext(h)}>${esc(l.label)}</a></li>`; }).join('')}</ul></div>`).join('')}</div>
