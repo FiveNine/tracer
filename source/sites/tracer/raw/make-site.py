@@ -17,6 +17,9 @@ LINKS = {
     'base': {'label': 'base.org', 'href': 'https://base.org'},
     'carbonPioneers': {'label': 'Carbon Pioneers', 'href': 'https://endglobalwarming.net'},
     'docs': {'label': 'Docs', 'href': 'https://docs.endglobalwarming.net'},
+    'x': {'label': 'X', 'href': 'https://x.com/jointracer'},
+    'telegram': {'label': 'Telegram', 'href': 'https://t.me/jointracer'},
+    'linkedin': {'label': 'LinkedIn', 'href': 'https://linkedin.com/company/jointracer'},
 }
 
 # ---- the line's shapes: natural width (world units) for fitting ----
@@ -432,6 +435,11 @@ content = {
             {'label': 'How to Base', 'href': 'base'}, {'label': 'Roadmap', 'href': 'roadmap'}, {'label': 'About', 'href': 'about'}],
     'footer': {
         'tagline': 'Carbon removal, traced onchain. A real-world asset project on Base, governed by TRCR holders.',
+        'social': [
+            {'label': 'X', 'href': '@x', 'icon': 'x'},
+            {'label': 'Telegram', 'href': '@telegram', 'icon': 'telegram'},
+            {'label': 'LinkedIn', 'href': '@linkedin', 'icon': 'linkedin'},
+        ],
         'columns': [
             {'title': 'Tracer', 'links': [{'label': 'Token', 'href': 'token'}, {'label': 'Governance', 'href': 'governance'}, {'label': 'Roadmap', 'href': 'roadmap'}, {'label': 'About', 'href': 'about'}]},
             {'title': 'Learn', 'links': [{'label': 'How to Base', 'href': 'base'}, {'label': 'Ecosystem', 'href': 'ecosystem'}, {'label': 'FAQ', 'href': 'faq'}, {'label': 'Docs', 'href': '@docs'}]},

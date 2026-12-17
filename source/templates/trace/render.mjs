@@ -38,6 +38,20 @@ const btn = (b, c, cls = 'btn') => { const h = href(b.href, c); return `<a class
 const ctas = (list, c) => list && list.length ? `<div class="ctas" data-reveal="fade" data-delay="200">${list.map(b => btn(b, c)).join('')}</div>` : '';
 const svgOf = (m, cls, label) => m ? `<svg class="${cls}" viewBox="${esc(m.viewBox)}" role="img" aria-label="${esc(label)}"><path fill="currentColor" fill-rule="evenodd" d="${esc(m.d)}"/></svg>` : esc(label);
 
+/* social glyphs — simple monochrome marks, 24-grid, currentColor */
+const SOCIAL_ICONS = {
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2.5h3.3l-7.2 8.2L23.5 21.5h-6.6l-5.2-6.8-6 6.8H2.4l7.7-8.8L1.5 2.5h6.8l4.7 6.2 5.9-6.2Zm-1.2 17h1.8L7.4 4.4H5.5l12.2 15.1Z"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.6-.6-.2L5.9 13.6l-4.9-1.5c-1.1-.3-1.1-1 .2-1.5L20.5 3c.9-.3 1.7.2 1.4 1.3Z"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.6h.05c.53-1 1.82-2.06 3.75-2.06C20.6 8.54 22 10.1 22 13.3V21h-4v-6.9c0-1.64-.03-3.75-2.28-3.75-2.28 0-2.63 1.78-2.63 3.63V21H9V9Z"/></svg>',
+};
+function social(f, c) {
+  if (!Array.isArray(f.social) || !f.social.length) return '';
+  return `<ul class="foot-social">${f.social.map(s => {
+    const h = href(s.href, c);
+    return `<li><a href="${esc(h)}"${ext(h)} aria-label="${esc(s.label)}">${SOCIAL_ICONS[s.icon] || esc(s.label)}</a></li>`;
+  }).join('')}</ul>`;
+}
+
 function contractChip(c, cls = '') {
   const t = c.token, a = t.address;
   return `<div class="chip ${cls}" data-contract>
@@ -251,7 +265,7 @@ function footer(site, c) {
   return `<footer class="foot" id="footer" data-section="footer" data-tone="blue">
     <div class="foot-top">
       <a class="foot-mark" href="index.html" aria-label="${esc(b.name)} home">${svgOf(b.wordmark, 'wordmark', b.name)}</a>
-      <p>${md(f.tagline)}</p>
+      <div class="foot-lead"><p>${md(f.tagline)}</p>${social(f, c)}</div>
       ${contractChip(c, 'foot-chip')}
     </div>
     <div class="foot-cols">${f.columns.map(col => `<div><h4>${esc(col.title)}</h4><ul>${col.links.map(l => { const h = href(l.href, c); return `<li><a href="${esc(h)}"${ext(h)}>${esc(l.label)}</a></li>`; }).join('')}</ul></div>`).join('')}</div>
