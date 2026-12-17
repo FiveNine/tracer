@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { createApp } from '../runtime/core/app.js';
 import { createChoreo, createSequence } from '../runtime/core/choreo.js';
 import { initText } from '../runtime/dom/text.js';
-import { loader, cursor, autoHide } from '../runtime/dom/ui.js';
+import { loader, autoHide } from '../runtime/dom/ui.js';
 import { makeShape } from './scene/shapes.js';
 import { createLine } from './scene/line.js';
 import { createField } from './scene/field.js';
@@ -23,7 +23,7 @@ const colors = S.theme.colors;
 const app = createApp({ canvas: '.gl', post: X.look || { preset: 'editorial', tonemap: 'linear' }, clear: colors.blue || colors.accent, fov: 30, id: S.slug });
 const P = app.params;
 const ld = loader(app, { min: PID === 'index' ? 700 : 250, exit: 600 });
-initText(app); cursor(app);
+initText(app);
 // the header stays for the whole hero (the logo docks into it there) and only hides on the way down past it
 const heroEl = document.querySelector('.page-index #hero');
 autoHide(app, '[data-top]', { hold: () => !!heroEl && heroEl.getBoundingClientRect().bottom > 0 });

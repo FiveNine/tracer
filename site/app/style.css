@@ -296,15 +296,6 @@ html:has(.top.is-hidden) .announce { transform: translateY(-100%); }
 .tracy-f button { width: 44px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font-size: 18px; cursor: pointer; }
 .tracy-note { margin: 0; padding: 0 14px 12px; font-size: 11.5px; color: #66708c; }
 
-/* cursor (runtime): a colour dot that stays readable on any background (blue core, white halo, soft
-   shadow), and the familiar hand on anything clickable. The dot tracks over content; over a link or
-   button it steps aside for the native pointer. */
-.cursor i {
-  background: var(--blue) !important;
-  box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px rgba(8, 18, 45, .4), 0 3px 9px rgba(8, 18, 45, .5);
-}
-.cursor.is-link { opacity: 0; }
-.has-cursor :is(a, button, [data-cursor], [data-magnetic], summary, [role="button"]) { cursor: pointer !important; }
 
 /* phones: the line sits in the top of the screen, the copy below it */
 
